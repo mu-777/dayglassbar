@@ -358,9 +358,10 @@ function main() {
         return { ok: false, error: err.message };
       }
     });
-    ipcMain.handle('calendar:disconnect', (_e, provider) => {
+    ipcMain.handle('calendar:disconnect', async (_e, provider) => {
       ipcLog.info('calendar disconnect', { provider });
-      return { ok: true, accounts: calendar.disconnect(provider) };
+      const { accounts, revoked } = await calendar.disconnect(provider);
+      return { ok: true, accounts, revoked };
     });
     // List the calendars a source exposes (+ current selection) so the settings UI can let the
     // user pick which to show. Network/COM call — done on demand, not on every settings open.

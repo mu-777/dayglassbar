@@ -192,14 +192,32 @@ export function createCalendarService({ timeSource, getCalendarSettings = () => 
     return status();
   }
 
-  function disconnect(providerId) {
+  // Local deletion FIRST and unconditionally (privacy policy: "deleted from your device
+  // immediately"), then a best-effort revoke at the provider with the token we kept in hand.
+  // No retry queue: keeping the token around to retry would contradict the local deletion.
+  // `revoked`: true = revoked at the provider, false = attempt failed (UI tells the user to
+  // revoke from their account), null = not applicable (no account / provider has no revoke).
+  async function disconnect(providerId) {
+    const acct = accounts.find((a) => a.provider === providerId);
     accounts = accounts.filter((a) => a.provider !== providerId);
     if (selections[providerId]) { selections = { ...selections }; delete selections[providerId]; } // ids are account-scoped
     delete health[providerId]; // no account → no error to report
     persist();
     refreshCloud().catch(() => {}); // recompute cloud from the remaining accounts (or clear)
     notify();
-    return status();
+    const provider = PROVIDERS[providerId];
+    let revoked = null;
+    if (acct && acct.refreshToken && provider && typeof provider.revokeToken === 'function') {
+      try {
+        revoked = await provider.revokeToken(acct.refreshToken);
+      } catch (e) {
+        revoked = false;
+        log?.warn('calendar revoke threw', { provider: providerId, error: e && e.message });
+      }
+      if (revoked) log?.info('calendar grant revoked', { provider: providerId });
+      else log?.warn('calendar revoke failed', { provider: providerId });
+    }
+    return { accounts: status(), revoked };
   }
 
   // List the calendars a source exposes, with its current selection, for the settings UI.

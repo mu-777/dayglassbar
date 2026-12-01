@@ -15,6 +15,7 @@ export const config = {
   clientSecret: CLIENT_SECRETS.google, // Google's token endpoint requires it even with PKCE
   authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
   tokenUrl: 'https://oauth2.googleapis.com/token',
+  revokeUrl: 'https://oauth2.googleapis.com/revoke',
   // events.readonly = read events on any calendar the user can access (incl. secondary/shared);
   // calendarlist.readonly = list those calendars (calendarList.list) for the "choose calendars"
   // picker. events.readonly alone does NOT authorize calendarList.list (403). Adding a scope means
@@ -86,4 +87,33 @@ export async function fetchEmail(accessToken) {
   });
   if (!res.ok) return '';
   return (await res.json()).email || '';
+}
+
+// Revoke the grant at Google so "Disconnect" also removes the app from the user's Google
+// Account third-party connections (not just the local copy). Revoking the refresh token
+// revokes the whole grant. https://developers.google.com/identity/protocols/oauth2/native-app#tokenrevoke
+// Pure request builder + result classifier are unit-tested; revokeToken does the network call.
+export function revokeRequest(token) {
+  return {
+    url: config.revokeUrl,
+    init: {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ token }).toString(),
+    },
+  };
+}
+
+// 200 = revoked. 400 invalid_token = already expired/revoked (e.g. the user removed the app in
+// their Google Account first) — the goal state is reached, so treat it as success too.
+export function isRevokeOk(status, body) {
+  if (status === 200) return true;
+  return status === 400 && Boolean(body) && body.error === 'invalid_token';
+}
+
+export async function revokeToken(token) {
+  const { url, init } = revokeRequest(token);
+  const res = await fetch(url, { ...init, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  const body = await res.json().catch(() => null);
+  return isRevokeOk(res.status, body);
 }

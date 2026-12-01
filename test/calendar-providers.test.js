@@ -132,3 +132,19 @@ test('microsoft.mapEvents handles UTC-without-Z, showAs free, all-day and declin
   assert.equal(out[2].busy, false);
   assert.equal(out[3].declined, true);
 });
+
+test('google revokeRequest posts the token form-encoded to the revoke endpoint', () => {
+  const { url, init } = google.revokeRequest('tok/+=');
+  assert.equal(url, 'https://oauth2.googleapis.com/revoke');
+  assert.equal(init.method, 'POST');
+  assert.equal(init.headers['Content-Type'], 'application/x-www-form-urlencoded');
+  assert.equal(new URLSearchParams(init.body).get('token'), 'tok/+=');
+});
+
+test('google isRevokeOk: 200 and already-revoked (400 invalid_token) are success; others fail', () => {
+  assert.equal(google.isRevokeOk(200, null), true);
+  assert.equal(google.isRevokeOk(400, { error: 'invalid_token' }), true);
+  assert.equal(google.isRevokeOk(400, { error: 'invalid_request' }), false);
+  assert.equal(google.isRevokeOk(400, null), false);
+  assert.equal(google.isRevokeOk(503, null), false);
+});

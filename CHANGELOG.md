@@ -17,6 +17,10 @@ tools/stamp-changelog.mjs がこの [Unreleased] 見出しを `## [x.y.z] - YYYY
 
 ## [Unreleased]
 
+### Changed
+
+- Google カレンダーの「Disconnect」で、端末の認証情報の削除に加えて Google 側のアクセス許可も取り消すようにした（オフライン等で失敗した場合は設定画面に案内を表示）
+
 ## [0.2.0] - 2026-09-02
 
 ### Added

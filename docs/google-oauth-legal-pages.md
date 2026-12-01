@@ -47,8 +47,8 @@
 | R7 | Limited Use の適用範囲: S4「Additional Requirements for Specific API Scopes」は "Sensitive and Restricted Scopes" に適用。宣言義務: S5 "An affirmative or other similar statement that your use of the data complies with the Limited Use restrictions must be disclosed in your application or on a website belonging to your web-service or application; for example, a link on a homepage to a dedicated page or privacy policy noting: 'The use of information received from Google Workspace scopes will adhere to the Google User Data Policy, including the Limited Use requirements.'" | S4／S5 | `privacy.google.1` に S5 の例文をアプリ名に合わせた宣言文を掲載: "DayGlassBar's use of information received from Google APIs will adhere to the Google API Services User Data Policy, including the Limited Use requirements."（User Data Policy へのリンク付き）。ホームページからリンクされた privacy ページ内への掲載は S5 の例示形式（"a link on a homepage to a dedicated page or privacy policy noting"）そのもの。 |
 | R8 | "If you change the way your application uses Google user data, you must notify users and prompt them to consent to an updated privacy policy before you make use of Google user data in a new way or for a different purpose than originally disclosed." | S4 | `privacy.changes.1`（変更時はポリシーを先に更新し、新用途の前に再同意を求める）。 |
 | R9 | In-product 開示: S5 は、データアクセスの開示を "Cannot be placed only in a privacy policy or terms of service" とする（アプリ内でも分かるように）。 | S5 | アプリ側の対応: 接続は必ず Google 自身の同意画面を経由（`calendar:connect`＝OAuth）し、設定 UI にカレンダー連携の説明がある。**スコープを増やす場合は設定 UI 側の説明も更新すること。** |
-| R13 | **保護の開示**（2026-11-30 の審査差し戻しで指摘: "Your privacy policy does not specify any data protection mechanisms for sensitive data."）。S7: "Please update your privacy policy to include information about how you protect Google user data."（例: "We use encryption to protect your information"） | S7 | 独立節「How we protect your data／データの保護」＝`privacy.protect.1`〜`.6`（通信の TLS・OAuth 2.0＋PKCE＋state・ループバック受信・保存時の OS 暗号化・メモリのみのアクセストークン・読み取り専用スコープ・サーバーなし・利用者側の端末保護）。従来はトークン暗号化が `privacy.app.2` の1文に埋もれていただけで、保護の見出しが無かった。構成は S8（rclone の "Data Storage & Protection"）に倣う。 |
-| R14 | **保持と削除の開示**。S7: "Please update your privacy policy to include disclaimers around data retention and deletion to inform users about any actions you take on their behalf." | S7 | 独立節「Data retention and deletion／データの保持と削除」＝`privacy.retention.1`〜`.4`（予定はアプリ終了で破棄・トークン類は Disconnect まで保持し即削除・Windows インストーラーはアンインストールでデータフォルダ削除／macOS・portable は残る・Disconnect は Google 側の許可を取り消さない）。旧 `privacy.app.4` は「アンインストールで連携解除」と読める不正確な記述だったため廃止してこの節へ統合。 |
+| R13 | **保護の開示**（2026-11-30 の審査差し戻しで指摘: "Your privacy policy does not specify any data protection mechanisms for sensitive data."）。S7: "Please update your privacy policy to include information about how you protect Google user data."（例: "We use encryption to protect your information"） | S7 | 独立節「How we protect your data／データの保護」＝`privacy.protect.1`〜`.6`（通信の TLS・Google 公式画面での OAuth 2.0 サインイン・保存時の OS 暗号化・メモリのみのアクセストークン・読み取り専用スコープ・サーバーなし・利用者側の端末保護）。従来はトークン暗号化が `privacy.app.2` の1文に埋もれていただけで、保護の見出しが無かった。構成は S8（rclone の "Data Storage & Protection"）に倣う。 |
+| R14 | **保持と削除の開示**。S7: "Please update your privacy policy to include disclaimers around data retention and deletion to inform users about any actions you take on their behalf." | S7 | 独立節「Data retention and deletion／データの保持と削除」＝`privacy.retention.1`〜`.4`（予定はアプリ終了で破棄・トークン類は Disconnect まで保持し即削除＋Google 側も revoke・Windows インストーラーはアンインストールでデータフォルダ削除／macOS・portable は残る・revoke 失敗時やアンインストール後は Google アカウントから取り消す）。旧 `privacy.app.4` は「アンインストールで連携解除」と読める不正確な記述だったため廃止してこの節へ統合。あわせて Disconnect に Google 側の revoke を実装（docs/calendar-integration.md 決定12）。 |
 
 ### 実装エビデンス: 「トークンは OS 標準の暗号化で保護・エクスポート対象外」（R4 の「保存」＝`privacy.app.2`）
 
@@ -68,12 +68,11 @@
 | 主張 | 保証しているコード |
 |------|------------------|
 | Google との通信はすべて HTTPS（TLS） | `src/main/calendar/google.js:16-17`（auth/token）・`:58`/`:70`/`:83`（calendarList/events/userinfo）がすべて `https://` |
-| OAuth 2.0＋PKCE(S256)＋state 検証 | `src/main/calendar/oauth-url.js:11-12`・`src/main/calendar/oauth.js:20`（state 生成）・`:70`（照合） |
-| 応答は 127.0.0.1 の一時ポートでのみ受け、完了で閉じる | `src/main/calendar/oauth.js:85`（`listen(0,'127.0.0.1')`）・`cleanup()`→`server.close()`（応答受信/タイムアウト/エラーの全経路） |
+| ブラウザ上の Google 公式サインイン画面（OAuth 2.0）でサインイン＝アプリはパスワードを見ない（`privacy.protect.2`。PKCE・state・ループバックの詳細は審査・利用者に伝わりにくく保守負担が増えるため本文に書かない判断） | `src/main/calendar/oauth.js`（システムブラウザで認可 URL を開き、認可コードのみ受け取る） |
 | リフレッシュトークン・email・カレンダー選択を OS 暗号化 | `src/main/calendar/token-store.js`（`safeStorage`。上節の限定条件＝配布対象 OS では常に暗号化）・`src/main/calendar/index.js:30`（永続化するのは provider/email/refreshToken/connectedAt のみ） |
 | アクセストークンはメモリのみ | `src/main/calendar/index.js:72-81`（`acct._accessToken` は `durable()` に含まれない） |
 | Disconnect で端末から即削除 | `src/main/calendar/index.js:195-203`（accounts/selections から除去→`persist()`） |
-| Disconnect は Google 側を revoke しない | revoke エンドポイントを呼ぶコードが無い（`grep revoke src/` で該当なし）。**revoke を実装したら `privacy.retention.4` を書き換える** |
+| Disconnect で Google 側の許可も取り消す（`privacy.retention.2`）／失敗時はアプリが表示（`.4`） | `src/main/calendar/google.js` `revokeToken`（`POST oauth2.googleapis.com/revoke`）・`src/main/calendar/index.js` `disconnect`（端末削除→revoke の順）・`src/renderer/settings/settings.js` `onDisconnect`（`revoked===false` で `calendar.revokeFailed`）。docs/calendar-integration.md 決定12 |
 | Windows インストーラーはアンインストールでデータフォルダ削除 | `package.json` `build.nsis.deleteAppDataOnUninstall: true`。portable・macOS(dmg) には該当処理なし |
 
 ### Terms of Service（web/public/terms.html）
@@ -90,7 +89,7 @@
 - **privacy のスコープ列挙（openid・email 含む）と `src/main/calendar/google.js` の scope を乖離させない**。スコープを増やす場合は privacy を先に更新し再同意を得る（R5・R8）。設定 UI 側の説明更新も忘れない（R9）。
 - **Limited Use 宣言文（`privacy.google.1`）を弱めたり削除したりしない**（R7。審査で最も定型的に確認される文言）。
 - **トークンを `settings.json`／`store` に移さない・`settings:export` が `store.get()` 以外を書き出すようにしない・`token-store.js` の `safeStorage` 暗号化を外さない**。この3つのどれかを崩した時点で `privacy.app.2`（OS 暗号化・エクスポート対象外）が**虚偽記載になる**（上の「実装エビデンス」節が根拠。決定4／不変条件 #7）。秘匿の保存先を変える必要が出たら、コードより先に privacy の記述を直す。
-- **「データの保護」「保持と削除」の節（`privacy.protect.*`/`privacy.retention.*`）を削らない**（R13/R14。2026-11-30 に保護の記述不足で審査差し戻しを受けた）。上の実装エビデンス表のコード（TLS・PKCE・safeStorage・Disconnect の削除・NSIS の削除設定）を変えたら、同時に該当文を直す。
+- **「データの保護」「保持と削除」の節（`privacy.protect.*`/`privacy.retention.*`）を削らない**（R13/R14。2026-11-30 に保護の記述不足で審査差し戻しを受けた）。上の実装エビデンス表のコード（TLS・safeStorage・Disconnect の削除と revoke・NSIS の削除設定）を変えたら、同時に該当文を直す。**`privacy.retention.2` の「Google 側も取り消す」は revoke 実装を含む版が配布されている前提**。
 - **「アプリは一切収集なし」への逆戻り禁止**（既存ガード: docs/google-oauth-publishing.md 手順1。サイト側に Cloudflare Web Analytics があるため「アプリ本体は非収集」「サイトは訪問数集計あり」の書き分けを維持）。
 
 ## 関連
