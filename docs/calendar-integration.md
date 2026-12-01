@@ -130,3 +130,12 @@
 1. アプリの登録 → 新規登録（サポートアカウント: 個人＋職場/学校なら "common"）。
 2. 認証 → プラットフォーム追加 → **モバイル/デスクトップ** → リダイレクト URI に `http://localhost`（ループバック）。**パブリッククライアントを許可**（シークレット不要）。
 3. API のアクセス許可 → Microsoft Graph → 委任 → **`Calendars.Read`**（＋ `offline_access` はトークン要求スコープで付与）。
+
+## 決定12: 「Disconnect」で Google 側の許可も取り消す（revoke）
+
+- **決定**: Google の `Disconnect` は ①端末の暗号ストアからアカウント・リフレッシュトークン・選択を**先に無条件で削除**し、②保持しておいたリフレッシュトークンで `POST https://oauth2.googleapis.com/revoke` を**ベストエフォート**で呼ぶ（`google.js` `revokeToken`／`index.js` `disconnect`）。リフレッシュトークンの revoke は grant 全体を取り消す（[Google: Revoking a token](https://developers.google.com/identity/protocols/oauth2/native-app#tokenrevoke)）。`200` と `400 invalid_token`（既に失効＝ユーザーが Google アカウント側で先に外した等）を成功とみなす。
+- **失敗時**: 再試行キューは持たない（トークンを残して再試行すると「端末から直ちに削除」＝プライバシーポリシー `privacy.retention.2` と矛盾する）。設定UIに `calendar.revokeFailed` を出して Google アカウントからの取り消しを案内する。
+- **経緯**: 2026-11-30 の OAuth 審査差し戻し（保護の記述不足）対応でポリシーを見直した際、旧記述「Disconnect かアンインストールで連携解除」が事実と異なる（Google 側に grant が残る）と判明したため。
+- **対象外**: Microsoft（`microsoft.js` に `revokeToken` なし＝`revoked:null`）。アンインストール時の revoke（インストーラーからの実行は現実的でない）。
+- **逆戻りガード**: 削除と revoke の順序を逆にしない（オフラインで端末に残る）・revoke 失敗で例外を投げて削除を巻き戻さない・revoke を外すなら `privacy.retention.2/.4` を同時に書き換える。
+

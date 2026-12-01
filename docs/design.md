@@ -72,7 +72,7 @@
 | `displays:list` | invoke | ディスプレイ一覧（`{id, primary, label, x, y, width, height}` の生データ。表示用ラベル文字列は renderer が現在言語で組み立てる。`label` は保存する記述子の一部＝main と renderer が同じ基準で照合するため） |
 | `calendar:status` | invoke | 接続状態（`{accounts:[{provider,label,connected,email,error}], encryptionAvailable}`）。`error` は直近の取得/認証エラー（無ければ空文字列）。**秘匿情報は返さない**（トークンは main 内・別ストア）。設定 UI が表示に使う |
 | `calendar:connect` | invoke | 指定プロバイダの OAuth フローを実行（システムブラウザを開く）。成功時はオーバーレイを自動 ON。`{ok, accounts}` か `{ok:false, error}` |
-| `calendar:disconnect` | invoke | 指定プロバイダの接続を解除（トークン破棄＋その source の選択も破棄）。`{ok, accounts}` |
+| `calendar:disconnect` | invoke | 指定プロバイダの接続を解除（端末のトークン・その source の選択を先に破棄→Google は revoke をベストエフォート）。`{ok, accounts, revoked}`（`revoked`＝true 取り消し済み／false 失敗＝UI が `calendar.revokeFailed`／null 対象外） |
 | `calendar:list-calendars` | invoke | 指定 source（`google`/`microsoft`/`outlook-local`）の表示カレンダー一覧＋現在の選択を返す（`{ok, calendars:[{id,name,primary}], selected:[ids]}` か `{ok:false, error}`）。設定 UI の「表示カレンダーを選択」で遅延取得 |
 | `calendar:set-selection` | invoke | 指定 source の表示カレンダー（id 配列）を保存＋即時再取得。選択は暗号ストアに入る（settings.json でない）ため Save とは独立。`{ok, selected}` |
 | `shell:open-external` | invoke | 渡された URL をシステムブラウザで開く。**`http(s)` のみ許可**（`file://`/`app:` 等は弾く）。設定ヘッダの寄付リンク（Ko-fi）専用。バーは常時クリックスルーで何も開かないため使わない |

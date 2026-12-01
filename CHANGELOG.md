@@ -17,6 +17,18 @@ tools/stamp-changelog.mjs がこの [Unreleased] 見出しを `## [x.y.z] - YYYY
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-01
+
+### Added
+
+- 設定画面の Google カレンダー欄に、現在は登録済みのテストユーザーのみ接続できる旨の注記を表示
+
+### Changed
+
+- Google カレンダーの「Disconnect」で、端末の認証情報の削除に加えて Google 側のアクセス許可も取り消すようにした（オフライン等で失敗した場合は設定画面に案内を表示）
+- 過去の日付の上書きを、起動時だけでなく設定画面を開いたときや保存・インポートのときにも自動で削除するようにした
+- 過去の日付の上書きは、その日の区間が終わった時点で削除するようにした（従来は前日分が設定画面に残っていた）
+
 ## [0.2.0] - 2026-09-02
 
 ### Added
@@ -64,7 +76,8 @@ tools/stamp-changelog.mjs がこの [Unreleased] 見出しを `## [x.y.z] - YYYY
 - 紹介・配布用の静的サイト（`web/`・GitHub Pages）。DL リンクは `releases/latest` を自動反映。
 - Ko-fi による任意の寄付導線。
 
-[Unreleased]: https://github.com/mu-777/dayglassbar/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/mu-777/dayglassbar/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/mu-777/dayglassbar/releases/tag/v0.3.0
 [0.2.0]: https://github.com/mu-777/dayglassbar/releases/tag/v0.2.0
 [0.1.1]: https://github.com/mu-777/dayglassbar/releases/tag/v0.1.1
 [0.1.0]: https://github.com/mu-777/dayglassbar/releases/tag/v0.1.0

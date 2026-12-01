@@ -20,6 +20,8 @@
 | S4 | Google API Services User Data Policy | https://developers.google.com/terms/api-services-user-data-policy |
 | S5 | Google Workspace API user data and developer policy | https://developers.google.com/workspace/workspace-api-user-data-developer-policy |
 | S6 | Submitting your app for verification（Google Cloud ヘルプ） | https://support.google.com/cloud/answer/13461325 |
+| S7 | App Privacy Policy（審査の指摘項目別ヘルプ。2026-12-01 取得） | https://support.google.com/cloud/answer/13806988 |
+| S8 | 比較対象: rclone Privacy Policy（OSS・サーバーなし・Google OAuth・2025-10-14 更新） | https://rclone.org/privacy/ |
 
 前提: 本アプリが要求するスコープは `openid email https://www.googleapis.com/auth/calendar.events.readonly https://www.googleapis.com/auth/calendar.calendarlist.readonly`（`src/main/calendar/google.js`）。カレンダー2種は **sensitive scope**（docs/google-oauth-publishing.md）。Calendar API は Google Workspace API の一つなので、Workspace 開発者ポリシー（S5）も適用対象。
 
@@ -45,6 +47,8 @@
 | R7 | Limited Use の適用範囲: S4「Additional Requirements for Specific API Scopes」は "Sensitive and Restricted Scopes" に適用。宣言義務: S5 "An affirmative or other similar statement that your use of the data complies with the Limited Use restrictions must be disclosed in your application or on a website belonging to your web-service or application; for example, a link on a homepage to a dedicated page or privacy policy noting: 'The use of information received from Google Workspace scopes will adhere to the Google User Data Policy, including the Limited Use requirements.'" | S4／S5 | `privacy.google.1` に S5 の例文をアプリ名に合わせた宣言文を掲載: "DayGlassBar's use of information received from Google APIs will adhere to the Google API Services User Data Policy, including the Limited Use requirements."（User Data Policy へのリンク付き）。ホームページからリンクされた privacy ページ内への掲載は S5 の例示形式（"a link on a homepage to a dedicated page or privacy policy noting"）そのもの。 |
 | R8 | "If you change the way your application uses Google user data, you must notify users and prompt them to consent to an updated privacy policy before you make use of Google user data in a new way or for a different purpose than originally disclosed." | S4 | `privacy.changes.1`（変更時はポリシーを先に更新し、新用途の前に再同意を求める）。 |
 | R9 | In-product 開示: S5 は、データアクセスの開示を "Cannot be placed only in a privacy policy or terms of service" とする（アプリ内でも分かるように）。 | S5 | アプリ側の対応: 接続は必ず Google 自身の同意画面を経由（`calendar:connect`＝OAuth）し、設定 UI にカレンダー連携の説明がある。**スコープを増やす場合は設定 UI 側の説明も更新すること。** |
+| R13 | **保護の開示**（2026-11-30 の審査差し戻しで指摘: "Your privacy policy does not specify any data protection mechanisms for sensitive data."）。S7: "Please update your privacy policy to include information about how you protect Google user data."（例: "We use encryption to protect your information"） | S7 | 独立節「How we protect your data／データの保護」＝`privacy.protect.1`〜`.6`（通信の TLS・Google 公式画面での OAuth 2.0 サインイン・保存時の OS 暗号化・メモリのみのアクセストークン・読み取り専用スコープ・サーバーなし・利用者側の端末保護）。従来はトークン暗号化が `privacy.app.2` の1文に埋もれていただけで、保護の見出しが無かった。構成は S8（rclone の "Data Storage & Protection"）に倣う。 |
+| R14 | **保持と削除の開示**。S7: "Please update your privacy policy to include disclaimers around data retention and deletion to inform users about any actions you take on their behalf." | S7 | 独立節「Data retention and deletion／データの保持と削除」＝`privacy.retention.1`〜`.4`（予定はアプリ終了で破棄・トークン類は Disconnect まで保持し即削除＋Google 側も revoke・Windows インストーラーはアンインストールでデータフォルダ削除／macOS・portable は残る・revoke 失敗時やアンインストール後は Google アカウントから取り消す）。旧 `privacy.app.4` は「アンインストールで連携解除」と読める不正確な記述だったため廃止してこの節へ統合。あわせて Disconnect に Google 側の revoke を実装（docs/calendar-integration.md 決定12）。 |
 
 ### 実装エビデンス: 「トークンは OS 標準の暗号化で保護・エクスポート対象外」（R4 の「保存」＝`privacy.app.2`）
 
@@ -56,6 +60,20 @@
 | **設定のエクスポートには含まれない** | `src/main/index.js:302-316`（`settings:export` が書き出すのは `store.get()`＝`settings.json` の中身のみ・`:311`） | エクスポート経路がトークンのファイル（別ファイルの `calendar-accounts.enc`）を**そもそも読まない**構造。設定リセット（`index.js:191-196`）・診断ダンプ（`src/main/diagnostics.js`）も同ファイルを除外＝**3経路すべてで秘匿分離が徹底**されている（決定4／不変条件 #7）。`settings.json` に入る `appearance.calendar` は表示 ON/OFF・色・接続方法のみ（非秘匿）で、トークンもアカウントも含まない。 |
 
 **限定条件（審査で正確に答えるために）**: 暗号化されるのは `safeStorage.isEncryptionAvailable()` が真のときのみ。偽の環境では**平文フォールバック**で書く（`token-store.js:32`/`:45` の三項演算子。設定 UI に注意表示 `calendar.encUnavailable`＝決定4）。これが起きるのは主に **Linux でキーリング（gnome-keyring/kwallet）が無い場合と dev 環境**で、**配布対象の Windows（DPAPI は常時利用可）・macOS（Keychain）では常に暗号化される**。したがって配布対象 OS 向けの記述として `privacy.app.2` は常に成立する（Linux は配布対象外＝自動起動も `applyAutoLaunch` で対象外）。**この前提が変わる（Linux を配布対象に加える）場合は、`privacy.app.2` の記述に OS の限定を足すか、平文フォールバックを廃するかを判断すること。**
+
+### 実装エビデンス: 「データの保護」「保持と削除」（R13/R14）
+
+2026-12-01 のコードで確認済み。
+
+| 主張 | 保証しているコード |
+|------|------------------|
+| Google との通信はすべて HTTPS（TLS） | `src/main/calendar/google.js:16-17`（auth/token）・`:58`/`:70`/`:83`（calendarList/events/userinfo）がすべて `https://` |
+| ブラウザ上の Google 公式サインイン画面（OAuth 2.0）でサインイン＝アプリはパスワードを見ない（`privacy.protect.2`。PKCE・state・ループバックの詳細は審査・利用者に伝わりにくく保守負担が増えるため本文に書かない判断） | `src/main/calendar/oauth.js`（システムブラウザで認可 URL を開き、認可コードのみ受け取る） |
+| リフレッシュトークン・email・カレンダー選択を OS 暗号化 | `src/main/calendar/token-store.js`（`safeStorage`。上節の限定条件＝配布対象 OS では常に暗号化）・`src/main/calendar/index.js:30`（永続化するのは provider/email/refreshToken/connectedAt のみ） |
+| アクセストークンはメモリのみ | `src/main/calendar/index.js:72-81`（`acct._accessToken` は `durable()` に含まれない） |
+| Disconnect で端末から即削除 | `src/main/calendar/index.js:195-203`（accounts/selections から除去→`persist()`） |
+| Disconnect で Google 側の許可も取り消す（`privacy.retention.2`）／失敗時はアプリが表示（`.4`） | `src/main/calendar/google.js` `revokeToken`（`POST oauth2.googleapis.com/revoke`）・`src/main/calendar/index.js` `disconnect`（端末削除→revoke の順）・`src/renderer/settings/settings.js` `onDisconnect`（`revoked===false` で `calendar.revokeFailed`）。docs/calendar-integration.md 決定12 |
+| Windows インストーラーはアンインストールでデータフォルダ削除 | `package.json` `build.nsis.deleteAppDataOnUninstall: true`。portable・macOS(dmg) には該当処理なし |
 
 ### Terms of Service（web/public/terms.html）
 
@@ -71,6 +89,7 @@
 - **privacy のスコープ列挙（openid・email 含む）と `src/main/calendar/google.js` の scope を乖離させない**。スコープを増やす場合は privacy を先に更新し再同意を得る（R5・R8）。設定 UI 側の説明更新も忘れない（R9）。
 - **Limited Use 宣言文（`privacy.google.1`）を弱めたり削除したりしない**（R7。審査で最も定型的に確認される文言）。
 - **トークンを `settings.json`／`store` に移さない・`settings:export` が `store.get()` 以外を書き出すようにしない・`token-store.js` の `safeStorage` 暗号化を外さない**。この3つのどれかを崩した時点で `privacy.app.2`（OS 暗号化・エクスポート対象外）が**虚偽記載になる**（上の「実装エビデンス」節が根拠。決定4／不変条件 #7）。秘匿の保存先を変える必要が出たら、コードより先に privacy の記述を直す。
+- **「データの保護」「保持と削除」の節（`privacy.protect.*`/`privacy.retention.*`）を削らない**（R13/R14。2026-11-30 に保護の記述不足で審査差し戻しを受けた）。上の実装エビデンス表のコード（TLS・safeStorage・Disconnect の削除と revoke・NSIS の削除設定）を変えたら、同時に該当文を直す。**`privacy.retention.2` の「Google 側も取り消す」は revoke 実装を含む版が配布されている前提**。
 - **「アプリは一切収集なし」への逆戻り禁止**（既存ガード: docs/google-oauth-publishing.md 手順1。サイト側に Cloudflare Web Analytics があるため「アプリ本体は非収集」「サイトは訪問数集計あり」の書き分けを維持）。
 
 ## 関連

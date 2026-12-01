@@ -475,7 +475,15 @@
   async function onDisconnect(providerId) {
     const result = await window.api.calendarDisconnect(providerId);
     calendarState.accounts = result.accounts;
-    setStatus(t('calendar.disconnected'));
+    if (result.revoked === false) {
+      // Removed from this device, but Google-side revoke failed (e.g. offline): keep the
+      // message in the error list so the user knows to revoke from their Google Account.
+      const msg = t('calendar.revokeFailed');
+      showErrors([{ message: msg }]);
+      setStatus(msg);
+    } else {
+      setStatus(t('calendar.disconnected'));
+    }
     renderCalendarConnections();
   }
 

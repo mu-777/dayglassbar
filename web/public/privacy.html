@@ -30,7 +30,7 @@
     <section class="section">
       <div class="container container--narrow legal">
         <h1 class="section__title" data-i18n="privacy.title">Privacy Policy</h1>
-        <p class="legal__updated" data-i18n="privacy.updated">Last updated: July 15, 2026</p>
+        <p class="legal__updated" data-i18n="privacy.updated">Last updated: December 1, 2026</p>
 
         <p data-i18n="privacy.intro">DayGlassBar is a desktop app with an optional Google Calendar integration. This page covers both the desktop app and this website.</p>
 
@@ -39,7 +39,24 @@
           <li data-i18n="privacy.app.1">With your explicit permission (Google sign-in), the app reads your Google Calendar events (read-only) to display them as colored time bands in the bar. It requests only the scopes it needs: basic account info (openid, email — used solely to show which account is connected in the settings screen) and read-only calendar access (calendar.events.readonly to read events, calendar.calendarlist.readonly to list your calendars so you can pick which ones to show).</li>
           <li data-i18n="privacy.app.2">Your settings are saved only in a local JSON file on your own device. The Google sign-in token is encrypted on your device via your OS's secure storage, and is never included when you export your settings.</li>
           <li data-i18n="privacy.app.3">We do not operate a server. Fetched events are kept only in a short-lived in-memory cache — they are never written to disk and never sent anywhere outside your device — and the app itself has no analytics or tracking of its own.</li>
-          <li data-i18n="privacy.app.4">To revoke access, click &ldquo;Disconnect&rdquo; next to Google in the app's settings, or uninstall the app. You can also revoke access anytime from your Google Account's third-party access settings.</li>
+        </ul>
+
+        <h2 data-i18n="privacy.protect.h">How we protect your data</h2>
+        <ul>
+          <li data-i18n="privacy.protect.1">Encryption in transit: all communication between the app and Google (sign-in and the Google Calendar API) is encrypted with HTTPS (TLS).</li>
+          <li data-i18n="privacy.protect.2">Secure sign-in: you sign in on Google’s own sign-in page in your browser (OAuth 2.0), so the app never sees your Google password.</li>
+          <li data-i18n="privacy.protect.3">Encryption at rest: your Google refresh token, the connected account's email address, and your calendar selection are stored encrypted with your operating system's credential protection (Windows DPAPI / macOS Keychain), in a file kept separate from your settings. Short-lived access tokens are held only in memory.</li>
+          <li data-i18n="privacy.protect.4">Data minimization: the app requests read-only scopes only, and calendar events are held only in memory — never written to disk.</li>
+          <li data-i18n="privacy.protect.5">No server: we do not operate a server, so the developer never has access to your tokens or your calendar data.</li>
+          <li data-i18n="privacy.protect.6">Your part: the OS encryption protects this data under your OS user account, so please keep your computer and OS account secured (for example, with a sign-in password).</li>
+        </ul>
+
+        <h2 data-i18n="privacy.retention.h">Data retention and deletion</h2>
+        <ul>
+          <li data-i18n="privacy.retention.1">Calendar events are kept in memory only while the app is running, are refreshed periodically, and are discarded when you quit the app.</li>
+          <li data-i18n="privacy.retention.2">Your Google token, account email, and calendar selection stay on your device until you disconnect. Clicking “Disconnect” next to Google in the app’s settings immediately deletes them from your device and also asks Google to revoke the app’s access.</li>
+          <li data-i18n="privacy.retention.3">Uninstalling with the Windows installer also removes the app’s data folder, including this file. On macOS, or with the Windows portable version, removing the app does not remove its data folder — click “Disconnect” first.</li>
+          <li data-i18n="privacy.retention.4">If revoking on Google’s side fails (for example, while offline), the app tells you so. In that case — or after uninstalling — you can revoke access anytime from your <a href="https://myaccount.google.com/connections" rel="noopener" target="_blank">Google Account’s third-party connections</a>. Because we never receive your data, there is nothing stored on our side to delete.</li>
         </ul>
 
         <h2 data-i18n="privacy.google.h">Google user data and Limited Use</h2>
