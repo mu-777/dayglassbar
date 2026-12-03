@@ -10,7 +10,7 @@
 ## 決定: 無署名配布＋初回のみの回避手順を案内する
 
 - **回避手順（ユーザー向け・初回のみ）**: ① `.dmg` からアプリを「アプリケーション」へドラッグ → ② ターミナルで `xattr -cr /Applications/DayGlassBar.app` を実行 → ③ 起動。quarantine 属性を消すだけで、以後は普通に起動する。macOS Tahoe でも有効（[参考](https://swissmacuser.ch/fix-macos-tahoe-app-is-damaged-and-cant-be-opened-move-trash/)）。DMG 内のアプリに直接 `xattr` しても読み取り専用ボリュームなので効かない＝**先に「アプリケーション」へコピーする手順が必須**。
-- **案内場所（三層）**: LP のヒーロー CTA は `.dmg` 直リンクのため Download 節の注意書きに到達しないまま DL が終わる穴があり、また LP 側の工夫は GitHub Releases から直接落とす人に届かない。そこで守備範囲の違う三層で案内する。
+- **案内場所（三層）**: 当初は LP のヒーロー CTA が `.dmg` 直リンクで Download 節の注意書きに到達しないまま DL が終わる穴があった（2026-12 にヒーローを `#download` への移動のみに変更して解消）。また LP 側の工夫は GitHub Releases から直接落とす人に届かない。そこで守備範囲の違う三層で案内する。
   1. **web の Download 節の注意書き**（`web/public/app.js` の `download.unsigned.win` / `download.unsigned.mac`・英日）＝モーダルを閉じた後の再参照先。
   2. **`.dmg` ダウンロードリンクのクリック時モーダル**（`web/public/index.html` の `#macDlDialog`・`dlmodal.*` キー・ネイティブ `<dialog>`＝依存ゼロ）＝「DL 直後」に読ませる。クリック時点の href が `.dmg` のときだけ表示し、**ダウンロードは堰き止めない**（1ページ LP における Firefox の download-thanks ページ相当。ゲート型にしない理由は下記「不採用案」）。手順3ステップ＋コマンドのコピーボタン。「ポップアップなし」はアプリの方針であり LP には適用しない、とユーザーが明示（2026-07 の議論）。
   3. **DMG の背景画像**（`assets/dmg/background.png`＋`@2x`＝`npm run dmg-bg`・`tools/gen-dmg-background.mjs`、gen-og と同じ Electron capturePage 方式・依存ゼロ）＝「失敗するその場所」に置く案内。Releases 直 DL の人にも届く。文言は**英語のみ**（画像は表示時に言語を切り替えられず、コマンド自体は言語非依存のため。日本語1行を併記した初版から 2026-07 に英語のみへ変更＝画像に多言語を焼き込まない）。レイアウトは `package.json` `build.dmg` の window 540×380／contents 座標 (130,150)/(410,150)／iconSize 100 と連動＝**座標を変えたら背景も再生成**。`@2x` は dmg-builder が `tiffutil` で multi-res TIFF に合成する（electron-builder 25 のソースで確認済み）。

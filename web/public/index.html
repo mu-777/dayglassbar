@@ -49,10 +49,9 @@
         <div class="hero__copy">
           <span class="badge" data-i18n="hero.badge">Free · Windows &amp; macOS</span>
           <h1 class="hero__title">DayGlassBar</h1>
-          <p class="hero__tagline" data-i18n="hero.tagline">See your day drain — quietly.</p>
+          <p class="hero__tagline" data-i18n="hero.tagline">The rest of your day, in the corner of your eye.</p>
           <p class="hero__sub" data-i18n="hero.sub">
-            An ambient bar that lives at the edge of your screen and shows the time left in your day.
-            No numbers, no colors changing, no alarms — just a thin sliver of light that shrinks as the day goes by.
+            An ambient bar that lives at the edge of your screen and shows the time left in your day. No numbers, no colors changing, no alarms.
           </p>
           <div class="hero__cta">
             <a id="heroDownload" class="btn btn--primary" href="#download">
@@ -64,8 +63,6 @@
           </div>
           <p class="hero__meta">
             <span id="heroVersion" data-i18n="hero.version">Latest release</span>
-            <span class="dot">·</span>
-            <span data-i18n="hero.principle">Early days — expect a few rough edges.</span>
           </p>
         </div>
 
@@ -196,7 +193,7 @@
     <section id="download" class="section">
       <div class="container">
         <h2 class="section__title" data-i18n="download.title">Download</h2>
-        <p class="section__sub" id="downloadVersion" data-i18n="download.sub">Latest release, built automatically by GitHub Actions.</p>
+        <p class="section__sub" id="downloadVersion" data-i18n="download.sub">Latest release</p>
 
         <div class="download-grid">
           <article class="dl-card" id="dlWindows">
@@ -223,10 +220,11 @@
           </article>
         </div>
 
-        <div class="note">
-          <strong data-i18n="download.unsigned.h">Heads up: the app isn't code-signed yet.</strong>
-          <p data-i18n="download.unsigned.win">Windows: if the SmartScreen prompt appears, click <em>More info → Run anyway</em>.</p>
-          <p data-i18n="download.unsigned.mac">macOS: the first launch shows <em>“DayGlassBar” is damaged and can't be opened</em>. The file isn't damaged — this is how macOS blocks unsigned apps downloaded from the web. Drag the app into <em>Applications</em>, run <code>xattr -cr /Applications/DayGlassBar.app</code> once in Terminal, then open it again.</p>
+        <div class="note note--warn" role="note">
+          <p class="note__title"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5 1.5 21h21zm-1 6.5h2v6h-2zm0 7.5h2v2h-2z"/></svg><span data-i18n="download.unsigned.h">Opening the downloaded file shows a warning from your OS</span></p>
+          <p data-i18n="download.unsigned.why">DayGlassBar is a personal project by <a href="https://mu-777.dev/" rel="noopener" target="_blank">mu-777</a>, published for free, so it skips paid code signing (Windows) and Apple notarization (macOS, US$99/year). That is why the warning appears — the file isn’t damaged or harmful. The files are built automatically on GitHub from the source code published there.</p>
+          <p data-i18n="download.unsigned.win"><b>Windows</b>: if “Windows protected your PC” appears, choose <b>More info</b> → <b>Run anyway</b>.</p>
+          <p data-i18n="download.unsigned.mac"><b>macOS</b>: the first launch says <em>“DayGlassBar” is damaged and can’t be opened</em>. Move the app to <em>Applications</em>, run <code>xattr -cr /Applications/DayGlassBar.app</code> once in Terminal, then open it again.</p>
         </div>
 
         <dialog class="dl-dialog" id="macDlDialog" aria-labelledby="macDlDialogTitle">
@@ -281,6 +279,18 @@
             <p data-i18n="faq.a6">It's free to download. Your settings live in a local JSON; calendar sign-in tokens are encrypted on your device and never included in exports. Events are only fetched for display — nothing is sent to a cloud of ours.</p>
             <p class="faq-support"><a id="faqSupport" href="https://ko-fi.com/mu_777" rel="noopener" target="_blank" data-i18n="faq.support">If you find it useful, a small tip on Ko-fi is hugely appreciated — but it's completely optional. ♡</a></p>
           </details>
+          <details>
+            <summary data-i18n="faq.q7">When I open the downloaded file, Windows says “Windows protected your PC.” Is it safe to open?</summary>
+            <p data-i18n="faq.a7">This warning appears for apps without a code signature that certifies the publisher, and for apps few people have run yet. DayGlassBar is a personal project by <a href="https://mu-777.dev/" rel="noopener" target="_blank">mu-777</a>, published for free, so it doesn’t use paid code signing. The files are built automatically on GitHub from the source code published there. To open it, choose “More info” → “Run anyway”.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q8">On my Mac, it says “DayGlassBar” is damaged and can’t be opened.</summary>
+            <p data-i18n="faq.a8">The file isn’t damaged. macOS shows this for apps downloaded from the web that aren’t notarized by Apple. Notarization requires a paid Apple Developer membership (US$99/year), which this free personal project doesn’t have. Move the app to <em>Applications</em>, run <code>xattr -cr /Applications/DayGlassBar.app</code> once in Terminal, then open it again. From then on it starts normally.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q9">Is the Google Calendar connection safe?</summary>
+            <p data-i18n="faq.a9">DayGlassBar has passed Google’s OAuth app verification. It reads your events read-only, never sends them off your device, and stores the sign-in token encrypted on your device. See the <a href="/privacy">Privacy Policy</a> for details.</p>
+          </details>
         </div>
       </div>
     </section>
@@ -293,7 +303,7 @@
         <img src="assets/icon.png" alt="" width="22" height="22" />
         <span>DayGlassBar</span>
       </div>
-      <p class="footer__tag" data-i18n="footer.tag">A nudge, not a nag.</p>
+      <p class="footer__tag" data-i18n="footer.tag">The rest of your day, in the corner of your eye.</p>
       <nav class="footer__links">
         <a href="/privacy" data-i18n="footer.privacy">Privacy</a>
         <a href="/terms" data-i18n="footer.terms">Terms of Service</a>
@@ -303,7 +313,7 @@
         </a>
       </nav>
     </div>
-    <p class="footer__copy">© <span id="year">2026</span> <a href="https://github.com/mu-777" rel="noopener" target="_blank">mu-777</a></p>
+    <p class="footer__copy">© <span id="year">2026</span> <a href="https://mu-777.dev/" rel="noopener" target="_blank">mu-777</a></p>
   </footer>
 
   <script src="app.js"></script>

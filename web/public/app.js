@@ -21,12 +21,11 @@ const I18N = {
     'nav.faq': 'FAQ',
     'nav.home': '← Back to DayGlassBar',
     'hero.badge': 'Free · Windows &amp; macOS',
-    'hero.tagline': 'See your day drain — quietly.',
-    'hero.sub': "An ambient bar that lives at the edge of your screen and shows the time left in your day. No numbers, no colors changing, no alarms — just a thin sliver of light that shrinks as the day goes by.",
+    'hero.tagline': 'The rest of your day, in the corner of your eye.',
+    'hero.sub': 'An ambient bar that lives at the edge of your screen and shows the time left in your day. No numbers, no colors changing, no alarms.',
     'hero.cta': 'Download',
     'hero.github': 'View on GitHub',
     'hero.version': 'Latest release',
-    'hero.principle': 'Early days — expect a few rough edges.',
     'hero.caption': 'Live demo: the fill is the time left in your day — hover expands it.',
     'how.title': 'How it works',
     'how.1.h': 'Set your day',
@@ -43,15 +42,16 @@ const I18N = {
     'feat.through.h': 'Click-through &amp; always on top',
     'feat.through.p': 'Sits above everything but ignores the mouse — the work underneath is never blocked, even while expanded.',
     'download.title': 'Download',
-    'download.sub': 'Latest release, built automatically by GitHub Actions.',
+    'download.sub': 'Latest release',
     'download.win.req': 'Windows 10 / 11 (64-bit)',
     'download.win.installer': 'Installer (.exe)',
     'download.win.portable': 'Portable (.exe)',
     'download.mac.req': 'Apple Silicon',
     'download.mac.dmg': 'Download (.dmg)',
-    'download.unsigned.h': "Heads up: the app isn't code-signed yet.",
-    'download.unsigned.win': 'Windows: if the SmartScreen prompt appears, click <em>More info → Run anyway</em>.',
-    'download.unsigned.mac': 'macOS: the first launch shows <em>“DayGlassBar” is damaged and can\'t be opened</em>. The file isn\'t damaged — this is how macOS blocks unsigned apps downloaded from the web. Drag the app into <em>Applications</em>, run <code>xattr -cr /Applications/DayGlassBar.app</code> once in Terminal, then open it again.',
+    'download.unsigned.h': 'Opening the downloaded file shows a warning from your OS',
+    'download.unsigned.why': 'DayGlassBar is a personal project by <a href="https://mu-777.dev/" rel="noopener" target="_blank">mu-777</a>, published for free, so it skips paid code signing (Windows) and Apple notarization (macOS, US$99/year). That is why the warning appears — the file isn’t damaged or harmful. The files are built automatically on GitHub from the source code published there.',
+    'download.unsigned.win': '<b>Windows</b>: if “Windows protected your PC” appears, choose <b>More info</b> → <b>Run anyway</b>.',
+    'download.unsigned.mac': '<b>macOS</b>: the first launch says <em>“DayGlassBar” is damaged and can’t be opened</em>. Move the app to <em>Applications</em>, run <code>xattr -cr /Applications/DayGlassBar.app</code> once in Terminal, then open it again.',
     'download.all': 'All releases &amp; release notes →',
     'dlmodal.title': 'Downloading — one step before first launch',
     'dlmodal.intro': "On first launch, macOS will say “DayGlassBar” is damaged and can't be opened. The file is fine — this is how macOS treats unsigned apps. Do this once:",
@@ -75,7 +75,13 @@ const I18N = {
     'faq.q6': 'Is it free? What about my data?',
     'faq.a6': 'It’s free to download. Your settings live in a local JSON; calendar sign-in tokens are encrypted on your device and never included in exports. Events are only fetched for display — nothing is sent to a cloud of ours.',
     'faq.support': 'If you find it useful, a small tip on Ko-fi is hugely appreciated — but it’s completely optional. ♡',
-    'footer.tag': 'A nudge, not a nag.',
+    'faq.q7': 'When I open the downloaded file, Windows says “Windows protected your PC.” Is it safe to open?',
+    'faq.a7': 'This warning appears for apps without a code signature that certifies the publisher, and for apps few people have run yet. DayGlassBar is a personal project by <a href="https://mu-777.dev/" rel="noopener" target="_blank">mu-777</a>, published for free, so it doesn’t use paid code signing. The files are built automatically on GitHub from the source code published there. To open it, choose “More info” → “Run anyway”.',
+    'faq.q8': 'On my Mac, it says “DayGlassBar” is damaged and can’t be opened.',
+    'faq.a8': 'The file isn’t damaged. macOS shows this for apps downloaded from the web that aren’t notarized by Apple. Notarization requires a paid Apple Developer membership (US$99/year), which this free personal project doesn’t have. Move the app to <em>Applications</em>, run <code>xattr -cr /Applications/DayGlassBar.app</code> once in Terminal, then open it again. From then on it starts normally.',
+    'faq.q9': 'Is the Google Calendar connection safe?',
+    'faq.a9': 'DayGlassBar has passed Google’s OAuth app verification. It reads your events read-only, never sends them off your device, and stores the sign-in token encrypted on your device. See the <a href="/privacy">Privacy Policy</a> for details.',
+    'footer.tag': 'The rest of your day, in the corner of your eye.',
     'footer.support': 'Support me on Ko-fi',
     'footer.privacy': 'Privacy Policy',
     'footer.terms': 'Terms of Service',
@@ -131,7 +137,7 @@ const I18N = {
     // dynamic
     'dyn.os.win': 'for Windows',
     'dyn.os.mac': 'for macOS',
-    'dyn.version': (tag) => `${tag} — built automatically by GitHub Actions.`,
+    'dyn.version': (tag) => `Latest version: ${tag}`,
     'dyn.noRelease': 'Builds are published on GitHub Releases.',
   },
   ja: {
@@ -142,12 +148,11 @@ const I18N = {
     'nav.faq': 'FAQ',
     'nav.home': '← DayGlassBar に戻る',
     'hero.badge': '無料 · Windows / macOS',
-    'hero.tagline': '一日の残りを、静かに視界の端で。',
-    'hero.sub': '画面の縁に常駐し、一日の残り時間を細いバーで可視化するアンビエントなデスクトップアプリ。数字も、色の変化も、アラームもありません。日が進むにつれて静かに減る、光の筋。',
+    'hero.tagline': '一日の残りを、視界の端で。',
+    'hero.sub': '画面の縁に常駐し、一日の残り時間を細いバーで可視化するアンビエントなデスクトップアプリ。数字も、色の変化も、アラームもありません。',
     'hero.cta': 'ダウンロード',
     'hero.github': 'GitHub を見る',
     'hero.version': '最新リリース',
-    'hero.principle': '開発中のため、多少の粗さがあります。',
     'hero.caption': '動作デモ: 塗り＝一日の残り時間。ホバーで拡大します。',
     'how.title': '使い方',
     'how.1.h': '一日を決める',
@@ -164,15 +169,16 @@ const I18N = {
     'feat.through.h': 'クリックスルー＆最前面',
     'feat.through.p': '常に最前面でもマウスは素通し。展開中でも、下の作業を一切邪魔しません。',
     'download.title': 'ダウンロード',
-    'download.sub': 'GitHub Actions が自動ビルドした最新リリースです。',
+    'download.sub': '最新リリース',
     'download.win.req': 'Windows 10 / 11（64bit）',
     'download.win.installer': 'インストーラ (.exe)',
     'download.win.portable': 'ポータブル (.exe)',
     'download.mac.req': 'Apple Silicon',
     'download.mac.dmg': 'ダウンロード (.dmg)',
-    'download.unsigned.h': 'ご注意: このアプリはまだコード署名されていません。',
-    'download.unsigned.win': 'Windows: SmartScreen が表示されたら「<em>詳細情報 → 実行</em>」を選びます。',
-    'download.unsigned.mac': 'macOS: 初回起動時に「<em>“DayGlassBar”は壊れているため開けません</em>」と表示されます。ファイルが壊れているわけではなく、Web からダウンロードした未署名アプリを macOS がブロックする仕様です。アプリを<em>アプリケーション</em>フォルダへドラッグし、ターミナルで <code>xattr -cr /Applications/DayGlassBar.app</code> を一度実行してから、もう一度開いてください。',
+    'download.unsigned.h': 'ダウンロードしたファイルを開くと、OS の警告が出ます',
+    'download.unsigned.why': 'DayGlassBar は <a href="https://mu-777.dev/" rel="noopener" target="_blank">mu-777</a> が個人で開発し、無料で公開しています。そのため、費用のかかるコード署名（Windows）や Apple の公証（macOS・年 99 ドル）をしていません。警告はこれが理由で出るもので、ファイルが壊れていたり危険なアプリだったりするわけではありません。配布しているファイルは、GitHub で公開しているソースコードから、GitHub 上で自動で作っています。',
+    'download.unsigned.win': '<b>Windows</b>: 「Windows によって PC が保護されました」と出たら、<b>「詳細情報」</b>→<b>「実行」</b>を選んでください。',
+    'download.unsigned.mac': '<b>macOS</b>: 初回起動時に「<em>“DayGlassBar”は壊れているため開けません</em>」と出ます。アプリを<em>アプリケーション</em>フォルダへ移したあと、ターミナルで <code>xattr -cr /Applications/DayGlassBar.app</code> を一度実行してから開き直してください。',
     'download.all': 'すべてのリリース・変更履歴 →',
     'dlmodal.title': 'ダウンロードを開始しました — 起動前に1つだけ',
     'dlmodal.intro': '初回起動時、macOS は「“DayGlassBar”は壊れているため開けません」と表示します。ファイルは壊れていません（未署名アプリに対する macOS の仕様です）。次を一度だけ行ってください:',
@@ -196,7 +202,13 @@ const I18N = {
     'faq.q6': '無料ですか？データはどう扱われますか？',
     'faq.a6': '無料でダウンロードできます。設定はローカルの JSON に保存され、カレンダーのサインイン情報は端末内で暗号化され、エクスポートには一切含まれません。予定は表示のために取得するだけで、当方のクラウドには何も送りません。',
     'faq.support': '気に入っていただけたら、Ko-fi での少額の支援をいただけると嬉しいです（任意です）。 ♡',
-    'footer.tag': 'そっと気づかせる、急かさない。',
+    'faq.q7': 'ダウンロードしたファイルを開くと「Windows によって PC が保護されました」と出ます。開いても大丈夫ですか？',
+    'faq.a7': 'この警告は、配布元を証明する「コード署名」がないアプリや、まだ使う人の少ないアプリに出るものです。DayGlassBar は <a href="https://mu-777.dev/" rel="noopener" target="_blank">mu-777</a> が個人で開発し、無料で公開しているため、費用のかかるコード署名をしていません。配布しているファイルは、GitHub で公開しているソースコードから、GitHub 上で自動で作っています。開くときは「詳細情報」→「実行」を選んでください。',
+    'faq.q8': 'Mac で「“DayGlassBar”は壊れているため開けません」と出ます。',
+    'faq.a8': 'ファイルは壊れていません。Apple の公証を受けていない、Web からダウンロードしたアプリに macOS が出す表示です。公証には年 99 ドルの Apple Developer Program への登録が必要で、個人で無料公開している DayGlassBar は登録していません。アプリを<em>アプリケーション</em>フォルダへ移し、ターミナルで <code>xattr -cr /Applications/DayGlassBar.app</code> を一度実行してから開き直してください。以後は普通に起動します。',
+    'faq.q9': 'Google カレンダー連携は安全ですか？',
+    'faq.a9': 'DayGlassBar は Google の OAuth アプリ審査を通過しています。予定は読み取り専用で取得し、端末の外には送りません。サインイン情報は端末内で暗号化して保存します。詳しくは<a href="/privacy">プライバシーポリシー</a>をご覧ください。',
+    'footer.tag': '一日の残りを、視界の端で。',
     'footer.support': 'Ko-fi で支援する',
     'footer.privacy': 'プライバシーポリシー',
     'footer.terms': '利用規約',
@@ -252,7 +264,7 @@ const I18N = {
     // dynamic
     'dyn.os.win': 'Windows 用',
     'dyn.os.mac': 'macOS 用',
-    'dyn.version': (tag) => `${tag} — GitHub Actions により自動ビルド。`,
+    'dyn.version': (tag) => `最新版: ${tag}`,
     'dyn.noRelease': 'ビルドは GitHub Releases で配布しています。',
   },
 };
@@ -362,26 +374,20 @@ async function loadRelease() {
     if (state.release.portable) setHref('winPortable', state.release.portable);
     if (state.release.dmg) setHref('macDmg', state.release.dmg);
 
-    // Point the hero CTA straight at the detected OS download when we have it.
-    const hero = document.getElementById('heroDownload');
-    if (hero) {
-      if (state.os === 'win' && state.release.installer) hero.setAttribute('href', state.release.installer);
-      else if (state.os === 'mac' && state.release.dmg) hero.setAttribute('href', state.release.dmg);
-    }
+    // The hero CTA deliberately stays "#download" (no direct .exe/.dmg link): users must
+    // pass the Download section's unsigned-app notice before getting the file.
   } catch (e) {
     // No release yet (404) or rate-limited (403): fall back to the Releases page.
     state.release = false;
     ['winInstaller', 'winPortable', 'macDmg'].forEach((id) => setHref(id, RELEASES_PAGE));
-    const hero = document.getElementById('heroDownload');
-    if (hero) hero.setAttribute('href', RELEASES_PAGE);
   }
   renderDynamic();
 }
 
 /* ---------------- macOS download modal ----------------
-   Shown the instant a .dmg download link is clicked (hero CTA or the
-   Download section's macOS button), so the Gatekeeper workaround is seen
-   right when it's needed. Never blocks the download itself. */
+   Shown the instant the Download section's macOS (.dmg) button is clicked,
+   so the Gatekeeper workaround is seen right when it's needed. Never blocks
+   the download itself. (The hero CTA only scrolls to #download.) */
 function setupMacDlModal() {
   const dialog = document.getElementById('macDlDialog');
   if (!dialog || typeof dialog.showModal !== 'function') return;
@@ -390,7 +396,7 @@ function setupMacDlModal() {
     const href = e.currentTarget.getAttribute('href') || '';
     if (/\.dmg$/i.test(href)) dialog.showModal();
   };
-  ['heroDownload', 'macDmg'].forEach((id) => {
+  ['macDmg'].forEach((id) => {
     const link = document.getElementById(id);
     if (link) link.addEventListener('click', onDownloadClick);
   });
