@@ -1,6 +1,20 @@
-# Google OAuth 公開手順（一般配布に向けて・未実施）
+# Google OAuth 公開手順（一般配布に向けて・実施済み）
 
-Google カレンダー連携を「テストユーザー限定」から一般公開する場合の手順書。**現状は未実施**（docs/calendar-integration.md 決定2のとおり「テスト」公開ステータスのまま運用中）。実装は伴わない調査・手順の記録のみ。
+Google カレンダー連携を「テストユーザー限定」から一般公開するための手順書。**2026-12-02 に審査承認済み**（公開ステータス: 本番／ユーザーの種類: 外部）。
+
+## 結果（2026-12-02）
+
+| 項目 | 内容 |
+|---|---|
+| 承認された sensitive scope | `calendar.events.readonly` |
+| 非機密（審査対象外） | `calendar.calendarlist.readonly`（Console の「データアクセス」で非機密に分類。下の「背景」で sensitive と書いていたのは誤り） |
+| 経緯 | 1回目の差し戻し（2026-11-30）: "Your privacy policy does not specify any data protection mechanisms for sensitive data." → プライバシーポリシーに「データの保護」「データの保持と削除」節を追加し、Disconnect で Google 側も revoke する実装を v0.3.0 で配布（docs/google-oauth-legal-pages.md R13/R14・docs/calendar-integration.md 決定12）。URL は不変のため Console での再提出はせず、指摘メールへの返信のみで審査再開→承認 |
+| 併せて判明した問題 | CI の資格情報（repository の Variable `DAYGLASSBAR_GOOGLE_CLIENT_ID`／Secret `DAYGLASSBAR_GOOGLE_CLIENT_SECRET`）が未登録で、v0.2.0 までの配布物は Google に接続できなかった。2026-12-01 に登録し v0.3.0 から同梱 |
+| アプリ側の後片付け | 設定画面の「テストユーザーのみ」注記（`calendar.googleBetaNote`）と README のベータ表記を v0.3.1 で削除 |
+
+**以後の注意（承認メールの Important Reminders）**: 新しいスコープの追加・OAuth 同意画面の設定変更には新たな審査が必要。Project Owner/Editor の連絡先を最新に保つ。
+
+以下は審査前に書いた手順・背景の記録（当時の記述のまま）。
 
 ## 背景: なぜ今のままでは配布に向かないか
 

@@ -17,6 +17,10 @@ tools/stamp-changelog.mjs がこの [Unreleased] 見出しを `## [x.y.z] - YYYY
 
 ## [Unreleased]
 
+### Changed
+
+- Google カレンダー連携のベータ表記を外した（Google の審査を通過し、どの Google アカウントでも接続できるようになった）
+
 ## [0.3.0] - 2026-12-01
 
 ### Added
