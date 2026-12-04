@@ -137,6 +137,18 @@
     <section id="how" class="section">
       <div class="container">
         <h2 class="section__title" data-i18n="how.title">How it works</h2>
+        <!-- Real screen recording (short explainer, ~1 min, narrated). No autoplay, and no src until
+             the visitor presses play (app.js sets it per language) so nothing downloads before that. -->
+        <figure class="howvideo">
+          <div class="howvideo__frame">
+            <video id="howVideo" class="howvideo__video" preload="none" playsinline
+                   poster="assets/video/demo-en-poster.jpg"></video>
+            <button id="howVideoPlay" class="howvideo__play" type="button" aria-label="Play video">
+              <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+            </button>
+          </div>
+          <figcaption class="howvideo__caption" data-i18n="how.video.caption">Real screen recording — about 1 minute, with narration.</figcaption>
+        </figure>
         <div class="steps">
           <article class="step">
             <div class="step__num">1</div>

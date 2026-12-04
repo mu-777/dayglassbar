@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:radial-gradient(1200px 800px at 30% 40%,#1c2b44 0%,#0e1522 70%);font-family:"Segoe UI","Yu Gothic UI",sans-serif;color:#eef2f7}
+.bar{position:absolute;right:0;top:0;width:28px;height:1080px;background:rgba(74,144,217,.18)}
+.fill{position:absolute;right:0;bottom:0;width:28px;height:62%;background:#4a90d9;opacity:.9}
+.brk{position:absolute;right:0;bottom:34%;width:28px;height:7%;background:#8a8f98}
+.wrap{position:absolute;left:180px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:26px;width:1460px}
+.row{display:flex;align-items:center;gap:40px}
+img{width:150px;height:150px;border-radius:32px}
+h1{font-size:112px;margin:0;font-weight:700;letter-spacing:-1px}
+p{margin:0;font-size:50px;color:#b9c6d8;line-height:1.45}
+.url{font-size:56px;color:#7fb6f0;font-weight:600}
+.small{font-size:38px;color:#8fa0b6}
+</style></head><body>
+<div class="bar"></div><div class="fill"></div><div class="brk"></div>
+<div class="wrap" id="w"></div>
+<script>
+const q=new URLSearchParams(location.search), kind=q.get('kind'), lang=q.get('lang');
+const T={
+ en:{tag:"The time left in your day,<br>as a thin bar at the edge of your screen.",free:"Free · Windows & macOS",dl:"Download"},
+ ja:{tag:"一日の残り時間を、<br>画面の縁に細いバーで。",free:"無料 · Windows / macOS",dl:"ダウンロード"}}[lang];
+document.documentElement.lang=lang;
+document.getElementById('w').innerHTML = kind==='title'
+ ? `<div class="row"><img src="../../../assets/icon.png"><h1>DayGlassBar</h1></div><p>${T.tag}</p>`
+ : `<div class="row"><img src="../../../assets/icon.png"><h1>DayGlassBar</h1></div><p>${T.free}</p><div class="url">dayglassbar.mu-777.dev</div>`;
+</script></body></html>

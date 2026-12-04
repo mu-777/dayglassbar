@@ -7,3 +7,5 @@ dist/
 src/main/calendar/client-ids.local.json
 # Cloudflare Workers（web/）の手元の状態
 .wrangler/
+# 説明動画の作業フォルダ（録画・中間ファイル・書き出し。tools/explainer-video/README.md）
+tools/explainer-video/work/

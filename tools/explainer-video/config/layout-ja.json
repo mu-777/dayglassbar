@@ -1,0 +1,31 @@
+{
+  "overflow": [
+    975,
+    695
+  ],
+  "trayIcon": [
+    895,
+    554
+  ],
+  "menuSettings": [
+    960,
+    439
+  ],
+  "menuHide": [
+    1010,
+    484
+  ],
+  "monEndHour": [
+    478,
+    396
+  ],
+  "save": [
+    984,
+    605
+  ],
+  "scrollToAppearance": 12,
+  "edgeSelect": [
+    630,
+    177
+  ]
+}
