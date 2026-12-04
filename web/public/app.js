@@ -28,6 +28,8 @@ const I18N = {
     'hero.version': 'Latest release',
     'hero.caption': 'Live demo: the fill is the time left in your day — hover expands it.',
     'how.title': 'How it works',
+    'how.video.caption': 'Real screen recording — about 1 minute, with narration.',
+    'how.video.play': 'Play video',
     'how.1.h': 'Set your day',
     'how.1.p': 'Pick the segment (e.g. 9:00–17:00) and which days are on. Breaks like lunch are greyed out.',
     'how.2.h': 'Catch it at a glance',
@@ -155,6 +157,8 @@ const I18N = {
     'hero.version': '最新リリース',
     'hero.caption': '動作デモ: 塗り＝一日の残り時間。ホバーで拡大します。',
     'how.title': '使い方',
+    'how.video.caption': '実際の画面の録画です（約1分・音声あり）。',
+    'how.video.play': '動画を再生',
     'how.1.h': '一日を決める',
     'how.1.p': '区間（例: 9:00〜17:00）と有効な曜日を設定します。昼休みなどの休憩はグレーで表示されます。',
     'how.2.h': 'ひと目でわかる',
@@ -299,7 +303,56 @@ function applyLang(lang) {
   if (toggle) toggle.textContent = state.lang === 'en' ? '日本語' : 'English';
 
   renderDynamic();
+  renderHowVideo();
   try { localStorage.setItem('dgb-lang', state.lang); } catch (_) {}
+}
+
+/* ---------------- How-it-works video ----------------
+   One narrated recording per language (assets/video/demo-<lang>.mp4 + demo-<lang>-poster.jpg).
+   No autoplay, and nothing downloads until the visitor presses play: the <video> has no src
+   (only a poster) until then. Don't rely on preload="none" alone — Chromium fetches after
+   load() when src changes (e.g. on the language toggle). */
+function videoSrc() { return `assets/video/demo-${state.lang}.mp4`; }
+
+// Back to the "not started" state: poster in the current language, no src, our play button.
+function resetHowVideo() {
+  const video = document.getElementById('howVideo');
+  const play = document.getElementById('howVideoPlay');
+  if (!video) return;
+  if (video.hasAttribute('src')) {
+    video.pause();
+    video.removeAttribute('src');
+    video.load(); // empty source → nothing to fetch
+  }
+  video.removeAttribute('controls');
+  video.setAttribute('poster', `assets/video/demo-${state.lang}-poster.jpg`);
+  if (play) play.classList.remove('is-hidden');
+}
+
+function renderHowVideo() {
+  const video = document.getElementById('howVideo');
+  if (!video) return;
+  // A playing/paused video in the old language is reset to the new language's poster.
+  const src = video.getAttribute('src');
+  if (!src || src !== videoSrc()) resetHowVideo();
+  const play = document.getElementById('howVideoPlay');
+  if (play) play.setAttribute('aria-label', t('how.video.play'));
+}
+
+function setupHowVideo() {
+  const video = document.getElementById('howVideo');
+  const play = document.getElementById('howVideoPlay');
+  if (!video || !play) return;
+  const start = () => {
+    if (video.getAttribute('src') !== videoSrc()) video.setAttribute('src', videoSrc());
+    video.setAttribute('controls', '');
+    play.classList.add('is-hidden');
+    video.play().catch(() => { video.setAttribute('controls', ''); });
+  };
+  play.addEventListener('click', start);
+  // Clicking the poster itself also starts it (before controls exist there is nothing else to click).
+  video.addEventListener('click', () => { if (!video.hasAttribute('src')) start(); });
+  video.addEventListener('ended', resetHowVideo);
 }
 
 /* Dynamic (version + OS labels) — re-rendered on language change too. */
@@ -440,6 +493,7 @@ function init() {
   ['footerSupport', 'faqSupport'].forEach((id) => setHref(id, KOFI_URL));
 
   setupMacDlModal();
+  setupHowVideo();
 
   loadRelease();
 }

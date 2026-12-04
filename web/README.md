@@ -4,8 +4,9 @@
 公開 URL: <https://dayglassbar.mu-777.dev/>
 
 `web/` は Worker のプロジェクト（`wrangler.toml`・`package.json`＝wrangler だけ）で、
-**配信するのは `public/` の中身だけ**です（この README や `node_modules` は配らない）。
-ページ自体は従来どおりビルド工程なし・ランタイム依存ゼロ。
+**配信するのは `public/` の中身だけ**です（この README や `node_modules`・`src/` は配らない）。
+ページ自体は従来どおりビルド工程なし・ランタイム依存ゼロ。Worker のスクリプト
+（`src/worker.js`）は**動画の Range 対応だけ**に使う（下の「使い方の動画」）。
 
 | ファイル | 役割 |
 | --- | --- |
@@ -15,12 +16,14 @@
 | `public/styles.css` | アプリアイコン由来のダークテーマ（濃紺＋クールブルー1色）。 |
 | `public/app.js` | 英/日トグル（catalog 内蔵）・OS 判定・GitHub Releases のライブ取得。 |
 | `public/assets/` | 画像（`icon.png`・`og.png`＝OG カード・`kofi_symbol.svg`）。実スクショもここに置く。 |
-| `wrangler.toml` | Worker 名 `dayglassbar-lp`・Custom Domain `dayglassbar.mu-777.dev`・`[assets] directory = "./public"`。 |
+| `public/assets/video/` | 「使い方」の動画（`demo-<lang>.mp4`）と開始前の表示画像（`demo-<lang>-poster.jpg`）。 |
+| `src/worker.js` | `/assets/video/*` だけを通す Worker。Range に 206 で答える（静的アセットは 200＋全体しか返さない）。 |
+| `wrangler.toml` | Worker 名 `dayglassbar-lp`・Custom Domain `dayglassbar.mu-777.dev`・`[assets] directory = "./public"`・`run_worker_first = ["/assets/video/*"]`。 |
 | `package.json` | wrangler（devDependency）だけ。アプリ本体の `package.json` には足さない。 |
 
 ## 配信（Cloudflare Workers）
 
-- **配信**: Cloudflare Workers の静的アセット（Worker のスクリプトなし）。Worker 名
+- **配信**: Cloudflare Workers の静的アセット（スクリプトは動画パスだけ＝下記）。Worker 名
   `dayglassbar-lp`、Custom Domain `dayglassbar.mu-777.dev`（`wrangler.toml` の
   `routes`）。DNS レコードと証明書は Custom Domain から Cloudflare が作る。
 - **デプロイ**: Cloudflare の **Workers Builds**（Git 連携）。master への push で、
@@ -88,6 +91,28 @@ Android の Chrome は、ユーザーが意図して設定していなくても 
 同じループを **1秒刻みのコマ送り**で回す（連続的な動きなし・ホバー展開も
 `.dgb--steps` で transition を切ってスナップ）＝reduced-motion の趣旨は守りつつ、
 デモとして動いていることは伝わる。
+
+## 使い方の動画（`#how`）
+
+「使い方」節の先頭に、**実際の画面を録画した短尺の紹介動画**（約1分・ナレーション＋焼き込み字幕）
+を置いている。英/日で別ファイル（`assets/video/demo-en.mp4`・`demo-ja.mp4`）で、言語トグルに合わせて
+`app.js` の `renderHowVideo` が切り替える。
+
+- **自動再生しない・押すまで1バイトも落とさない**: `<video>` は poster だけ持ち、`src` は再生ボタン
+  （または poster）を押した時に `app.js` が付ける。**`preload="none"` だけに頼らない**（逆戻りガード:
+  Chromium は `src` を変えて `load()` すると `preload="none"` でも取りに行く＝言語トグルのたびに
+  8MB 落ちていた）。言語を切り替えると、再生中でも新しい言語の poster に戻る。
+- **poster は実際の画面**（動画の注釈付きの全景フレーム＝デスクトップ＋右端のバー＋「過ぎた時間／
+  昼休憩／カレンダーの予定」）。動画の頭はタイトルカードなので、先頭フレームを poster にしない。
+- **自前ホスト（YouTube 埋め込みにしない）**: 埋め込みは第三者 Cookie が入り、privacy.html の
+  「Cookie なし・同意バナーなし」の方針と食い違うため。1本約8MB で Workers のファイル上限（25MiB）内。
+- **Range 対応（`src/worker.js`）**: Workers の静的アセットは `Range` に `200`＋全体で答え、
+  **Safari（macOS/iOS）は 206 を返さないサーバーの動画を再生しない**。Cloudflare 公式の回避策どおり、
+  `run_worker_first = ["/assets/video/*"]` で動画パスだけ Worker を通し、`env.ASSETS.fetch()` の中身を
+  切り出して `206`＋`Content-Range` を返す（不正な範囲は `416`、複数範囲は全体の `200`）。
+  **対象を `/assets/video/*` から広げない**＝それ以外は従来どおりスクリプトを通らない静的配信。
+- **差し替え**: 動画は `-movflags +faststart` で再生に必要な情報を先頭に移してから置く（StepCut の
+  書き出しは末尾にある）。作り方は `tools/explainer-video/README.md`。
 
 ## 画像 — 現状と差し替え対象
 

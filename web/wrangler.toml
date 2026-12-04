@@ -1,12 +1,18 @@
-# DayGlassBar の紹介・配布ページ(https://dayglassbar.mu-777.dev)。静的ファイルだけを配る Worker(スクリプトなし)。
+# DayGlassBar の紹介・配布ページ(https://dayglassbar.mu-777.dev)。ほぼ静的ファイルだけを配る Worker。
+# スクリプト(src/worker.js)が動くのは動画(/assets/video/*)の Range 対応だけ＝それ以外は静的アセットが直接返る。
 # デプロイは Cloudflare の Workers Builds(master への push で `npx wrangler deploy`。ルートディレクトリ `web`)。
 # 手元で見る: `cd web && npm install && npx wrangler dev`。経緯・不採用案は web/README.md「配信（Cloudflare Workers）」
 name = "dayglassbar-lp"
+main = "src/worker.js"
 compatibility_date = "2026-11-01"
 routes = [{ pattern = "dayglassbar.mu-777.dev", custom_domain = true }]
 
-# 配るのは public/ だけ(この README.md・package.json・node_modules は配信しない)。
+# 配るのは public/ だけ(この README.md・package.json・node_modules・src/ は配信しない)。
 # html_handling は既定の auto-trailing-slash＝/privacy.html は /privacy へ 307。
 # ページ内リンク・canonical・OAuth 同意画面に登録する URL は拡張子なし(/privacy, /terms)に揃えてある。
+# run_worker_first: 静的アセットは Range に 200＋全体で答え(206 を返さない)、Safari が <video> を再生できない。
+# 動画のパスだけ Worker を先に通して 206 を返す(Cloudflare 公式の回避策)。対象を広げない＝他は無課金の静的配信のまま。
 [assets]
 directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/assets/video/*"]
