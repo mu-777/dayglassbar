@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "language": "en",
+  "schedule": {
+    "weekly": {
+      "mon": {
+        "enabled": true,
+        "start": "9:00",
+        "end": "18:00",
+        "breaks": [
+          {
+            "start": "12:00",
+            "end": "13:00"
+          }
+        ]
+      },
+      "tue": {
+        "enabled": true,
+        "start": "9:00",
+        "end": "18:00",
+        "breaks": [
+          {
+            "start": "12:00",
+            "end": "13:00"
+          }
+        ]
+      },
+      "wed": {
+        "enabled": true,
+        "start": "9:00",
+        "end": "18:00",
+        "breaks": [
+          {
+            "start": "12:00",
+            "end": "13:00"
+          }
+        ]
+      },
+      "thu": {
+        "enabled": true,
+        "start": "9:00",
+        "end": "18:00",
+        "breaks": [
+          {
+            "start": "12:00",
+            "end": "13:00"
+          }
+        ]
+      },
+      "fri": {
+        "enabled": true,
+        "start": "9:00",
+        "end": "18:00",
+        "breaks": [
+          {
+            "start": "12:00",
+            "end": "13:00"
+          }
+        ]
+      },
+      "sat": {
+        "enabled": false,
+        "start": "10:00",
+        "end": "17:00",
+        "breaks": []
+      },
+      "sun": {
+        "enabled": false,
+        "start": "10:00",
+        "end": "17:00",
+        "breaks": []
+      }
+    },
+    "overrides": {}
+  },
+  "behavior": {
+    "autoLaunch": true,
+    "hover": {
+      "dwellMs": 350,
+      "expandedThickness": 80
+    }
+  },
+  "appearance": {
+    "thickness": 24
+  }
+}
