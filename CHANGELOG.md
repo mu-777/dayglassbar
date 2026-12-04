@@ -17,6 +17,8 @@ tools/stamp-changelog.mjs がこの [Unreleased] 見出しを `## [x.y.z] - YYYY
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-04
+
 ### Changed
 
 - 安定版として 1.0.0 にした（機能・動作は 0.3.1 から変更なし）
@@ -86,7 +88,8 @@ tools/stamp-changelog.mjs がこの [Unreleased] 見出しを `## [x.y.z] - YYYY
 - 紹介・配布用の静的サイト（`web/`・GitHub Pages）。DL リンクは `releases/latest` を自動反映。
 - Ko-fi による任意の寄付導線。
 
-[Unreleased]: https://github.com/mu-777/dayglassbar/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/mu-777/dayglassbar/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/mu-777/dayglassbar/releases/tag/v1.0.0
 [0.3.1]: https://github.com/mu-777/dayglassbar/releases/tag/v0.3.1
 [0.3.0]: https://github.com/mu-777/dayglassbar/releases/tag/v0.3.0
 [0.2.0]: https://github.com/mu-777/dayglassbar/releases/tag/v0.2.0
