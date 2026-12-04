@@ -342,6 +342,19 @@ a:hover { text-decoration: underline; }
 .note p { margin: 0; }
 .note p + p { margin-top: 6px; }
 .note code { background: rgba(255, 255, 255, 0.08); padding: 1px 6px; border-radius: 5px; font-size: 0.88em; }
+.note--warn {
+  border-color: rgba(245, 185, 74, 0.55);
+  background: rgba(245, 185, 74, 0.09);
+  color: var(--text);
+  max-width: 46em;
+  margin: 0 auto;
+  padding: 18px 24px 20px;
+}
+.note--warn .note__title { font-weight: 700; color: #f5c46b; margin-bottom: 8px; }
+.note--warn .note__title svg { display: inline-block; width: 20px; height: 20px; margin-right: 8px; vertical-align: -4px; }
+.note--warn p + p { margin-top: 8px; }
+.note--warn b { white-space: nowrap; }
+.note--warn a, .faq a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .all-releases { margin-top: 22px; }
 
 /* macOS download modal (Gatekeeper workaround) */

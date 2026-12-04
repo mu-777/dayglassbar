@@ -17,6 +17,12 @@ tools/stamp-changelog.mjs がこの [Unreleased] 見出しを `## [x.y.z] - YYYY
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-03
+
+### Changed
+
+- Google カレンダー連携のベータ表記を外した（Google の審査を通過し、どの Google アカウントでも接続できるようになった）
+
 ## [0.3.0] - 2026-12-01
 
 ### Added
@@ -76,7 +82,8 @@ tools/stamp-changelog.mjs がこの [Unreleased] 見出しを `## [x.y.z] - YYYY
 - 紹介・配布用の静的サイト（`web/`・GitHub Pages）。DL リンクは `releases/latest` を自動反映。
 - Ko-fi による任意の寄付導線。
 
-[Unreleased]: https://github.com/mu-777/dayglassbar/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/mu-777/dayglassbar/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/mu-777/dayglassbar/releases/tag/v0.3.1
 [0.3.0]: https://github.com/mu-777/dayglassbar/releases/tag/v0.3.0
 [0.2.0]: https://github.com/mu-777/dayglassbar/releases/tag/v0.2.0
 [0.1.1]: https://github.com/mu-777/dayglassbar/releases/tag/v0.1.1

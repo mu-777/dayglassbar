@@ -23,7 +23,7 @@
 | S7 | App Privacy Policy（審査の指摘項目別ヘルプ。2026-12-01 取得） | https://support.google.com/cloud/answer/13806988 |
 | S8 | 比較対象: rclone Privacy Policy（OSS・サーバーなし・Google OAuth・2025-10-14 更新） | https://rclone.org/privacy/ |
 
-前提: 本アプリが要求するスコープは `openid email https://www.googleapis.com/auth/calendar.events.readonly https://www.googleapis.com/auth/calendar.calendarlist.readonly`（`src/main/calendar/google.js`）。カレンダー2種は **sensitive scope**（docs/google-oauth-publishing.md）。Calendar API は Google Workspace API の一つなので、Workspace 開発者ポリシー（S5）も適用対象。
+前提: 本アプリが要求するスコープは `openid email https://www.googleapis.com/auth/calendar.events.readonly https://www.googleapis.com/auth/calendar.calendarlist.readonly`（`src/main/calendar/google.js`）。sensitive scope は `calendar.events.readonly`（2026-12-02 承認）。`calendar.calendarlist.readonly` は Console 上で非機密に分類（docs/google-oauth-publishing.md「結果」）。Calendar API は Google Workspace API の一つなので、Workspace 開発者ポリシー（S5）も適用対象。
 
 ## 要件 → 実装の対応表
 
