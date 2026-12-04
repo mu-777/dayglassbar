@@ -17,6 +17,10 @@ tools/stamp-changelog.mjs がこの [Unreleased] 見出しを `## [x.y.z] - YYYY
 
 ## [Unreleased]
 
+### Changed
+
+- 安定版として 1.0.0 にした（機能・動作は 0.3.1 から変更なし）
+
 ## [0.3.1] - 2026-12-03
 
 ### Changed
