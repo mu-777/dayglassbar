@@ -49,8 +49,34 @@ export function computeEventSegments(interval, nowMs, events) {
   for (const ev of events || []) {
     const from = clamp01((Math.max(ev.startMs, nowMs) - interval.startMs) / span);
     const to = clamp01((ev.endMs - interval.startMs) / span);
-    if (to > from && to > p) out.push({ from: Math.max(from, p), to, title: ev.title, provider: ev.provider });
+    if (to > from && to > p) {
+      // startMs is the event's real start (not the clipped band edge): the hover tooltip
+      // shows it, and an already-started meeting must still say when it began.
+      out.push({ from: Math.max(from, p), to, title: ev.title, provider: ev.provider, startMs: ev.startMs });
+    }
   }
   out.sort((a, b) => a.from - b.from);
   return out;
+}
+
+// Event bands under an axis position (0..1), for the hover tooltip. Every band whose
+// [from, to] contains `frac` is returned — overlapping meetings are all listed — sorted
+// by real start time (then title) so the tooltip reads chronologically.
+export function eventsAtFraction(segments, frac) {
+  if (!Number.isFinite(frac)) return [];
+  return (segments || [])
+    .filter((s) => frac >= s.from && frac <= s.to)
+    .sort((a, b) => (a.startMs ?? 0) - (b.startMs ?? 0) || String(a.title).localeCompare(String(b.title)));
+}
+
+// Tooltip rows for those bands: local wall-clock start "H:MM" + title. An empty title
+// is shown as `untitledText` (localized by the caller) rather than dropped, so a band
+// never hovers into an empty tooltip.
+export function eventTooltipLines(segments, untitledText) {
+  return (segments || []).map((s) => {
+    const d = new Date(s.startMs);
+    const time = Number.isFinite(s.startMs) ? `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}` : '';
+    const title = String(s.title ?? '').trim();
+    return { time, title: title || untitledText, untitled: !title };
+  });
 }

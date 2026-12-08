@@ -183,6 +183,22 @@
         <div class="cal-conn" id="outlook-conn"></div>
         <div class="cal-calendars" id="outlook-cals"></div>
       </div>
+
+      <!-- Shared by both providers: hover tooltip over an event band (expanded bar only).
+           Saved to appearance.calendar.tooltip; its dwell is separate from the expand dwell. -->
+      <div class="cal-provider-block">
+        <div class="grid">
+          <label class="check">
+            <input type="checkbox" id="f-cal-tooltip" />
+            <span data-i18n="calendar.tooltip"></span>
+          </label>
+          <label>
+            <span class="lbl" data-i18n="calendar.tooltipDwell"></span>
+            <input type="number" id="f-cal-tooltip-dwell" min="100" max="3000" step="50" />
+          </label>
+        </div>
+        <p class="note" data-i18n="calendar.tooltipHint"></p>
+      </div>
     </section>
 
     <section>

@@ -28,6 +28,7 @@ function base() {
       calendar: {
         google: { enabled: false, color: '#c98a3a' },
         outlook: { enabled: false, color: '#4a9e9e', method: 'local' },
+        tooltip: { enabled: true, dwellMs: 600 },
       },
     },
     behavior: { autoLaunch: false, hover: { dwellMs: 350, expandedThickness: 56 } },
@@ -210,4 +211,31 @@ test('calendar: per-provider color/enabled and Outlook method are validated', ()
   const missing = base();
   delete missing.appearance.calendar.outlook;
   assert.equal(validateSettings(missing).ok, false);
+});
+
+test('calendar tooltip: on/off flag and its own dwell (100–3000 ms) are validated', () => {
+  const ok = base();
+  ok.appearance.calendar.tooltip = { enabled: false, dwellMs: 3000 };
+  assert.equal(validateSettings(ok).ok, true);
+
+  for (const bad of [
+    { enabled: 'yes', dwellMs: 600 },
+    { enabled: true, dwellMs: 50 },
+    { enabled: true, dwellMs: 3001 },
+    { enabled: true, dwellMs: 600.5 },
+  ]) {
+    const s = base();
+    s.appearance.calendar.tooltip = bad;
+    const r = validateSettings(s);
+    assert.equal(r.ok, false);
+    assert.ok(r.errors.some((e) => e.path === 'appearance.calendar.tooltip' && e.code === 'v.calendarTooltip'));
+  }
+
+  // Absent is fine: older exports predate the key and the store fills the default.
+  const missing = base();
+  delete missing.appearance.calendar.tooltip;
+  assert.equal(validateSettings(missing).ok, true);
+  const nul = base();
+  nul.appearance.calendar.tooltip = null;
+  assert.equal(validateSettings(nul).ok, false);
 });

@@ -76,7 +76,9 @@
 | `calendar:list-calendars` | invoke | 指定 source（`google`/`microsoft`/`outlook-local`）の表示カレンダー一覧＋現在の選択を返す（`{ok, calendars:[{id,name,primary}], selected:[ids]}` か `{ok:false, error}`）。設定 UI の「表示カレンダーを選択」で遅延取得 |
 | `calendar:set-selection` | invoke | 指定 source の表示カレンダー（id 配列）を保存＋即時再取得。選択は暗号ストアに入る（settings.json でない）ため Save とは独立。`{ok, selected}` |
 | `shell:open-external` | invoke | 渡された URL をシステムブラウザで開く。**`http(s)` のみ許可**（`file://`/`app:` 等は弾く）。設定ヘッダの寄付リンク（Ko-fi）専用。バーは常時クリックスルーで何も開かないため使わない |
-| `bar:state` | main→renderer | 毎秒の描画状態（`state/appearance/expanded/strings`。`strings` は現在言語の「区間外」「残り …」ラベルに加え、区間外(`empty`)で次の区間が見つかったときだけ `strings.next`（例: `Next Mon 9:00`・任意）を持つ。`state.events` は区間内の予定帯 `[{from,to,title,provider}]`・`provider` で色分け） |
+| `bar:state` | main→renderer | 毎秒の描画状態（`state/appearance/expanded/strings`。`strings` は現在言語の「区間外」「残り …」ラベルに加え、区間外(`empty`)で次の区間が見つかったときだけ `strings.next`（例: `Next Mon 9:00`・任意）を持つ。`state.events` は区間内の予定帯 `[{from,to,title,provider,startMs}]`・`provider` で色分け・`startMs` は予定の実開始（ツールチップ用）） |
+| `tooltip:show` | main→renderer | 予定ツールチップ窓へ表示内容 `{seq, lines:[{time,title,untitled}]}`（文言は main が現在言語で整形済み） |
+| `tooltip:measured` | renderer→main (send) | ツールチップ窓が内容のサイズ `{seq,width,height}` を返す。main が `computeTooltipBounds` で配置して `showInactive`。`seq` が最新でなければ捨てる |
 
 ## 設定スキーマ（`src/main/store.js` の DEFAULT_SETTINGS）
 
@@ -104,7 +106,10 @@
     "ticks": {"enabled": true, "intervalMinutes": 60},
     "calendar": {
       "google":  {"enabled": false, "color": "#c98a3a"},
-      "outlook": {"enabled": false, "color": "#4a9e9e", "method": "local"} // 'local' | 'cloud'
+      "outlook": {"enabled": false, "color": "#4a9e9e", "method": "local"}, // 'local' | 'cloud'
+      // 展開中に予定の帯へ dwellMs とどまると開始時刻＋タイトルのツールチップ（下記）。
+      // dwellMs は behavior.hover.dwellMs（展開）とは別。100〜3000。キー自体は省略可（旧エクスポート互換）
+      "tooltip": {"enabled": true, "dwellMs": 600}
     }
   },
   "behavior": { "autoLaunch": false, "hover": {"dwellMs": 350, "expandedThickness": 56} }
@@ -209,6 +214,19 @@
 - **新 Outlook / Web の制約**: COM が無く、データはクラウド側のため**完全ローカル読み取りの正規手段は無い**＝クラウド OAuth（管理者承認が要る場合あり）になる。ローカル Outlook は **Windows＋クラシック Outlook 起動中**が前提（GPO の「プログラムによるアクセス」禁止で不可の場合あり）。
 - **開発用フェイク源**: `DAYGLASSBAR_FAKE_EVENTS="16:00-16:30 Standup;…"`（時刻シミュレーションと同系統）で OAuth/ネットワーク無しに色帯/ホバーを目視できる（`src/main/calendar/fake-events.js`）。
 - **開発者の一度きりの準備**: Google Cloud で「デスクトップアプリ」型 client_id、Azure で「パブリッククライアント」アプリ（ループバックリダイレクト・`Calendars.Read`）を登録。値は `src/main/calendar/config.js` に集約し、**gitignore 済みの `client-ids.local.json`**（`client-ids.local.example.json` をコピー）か env（`DAYGLASSBAR_GOOGLE_CLIENT_ID`/`DAYGLASSBAR_MS_CLIENT_ID`・優先）で渡す。client_id は秘密ではないが自分のプロジェクト識別子なので実値はリポジトリに置かない。未設定なら接続時に「client_id not configured」を返す。
+
+### 予定のツールチップ（別ウィンドウ）
+
+展開中のバーで予定の色帯にカーソルがとどまると、OS 標準のようなツールチップに**開始時刻＋タイトル**を出す。帯内のタイトル（`renderEventLabels`）は幅で省略されるので、その補足。帯内タイトルは残す。
+
+- **出す条件**: 展開中・`appearance.calendar.tooltip.enabled`・カーソル位置に予定帯がある状態が `tooltip.dwellMs`（既定 600ms）続いたとき。既に出ている状態で別の帯へ移ったら待たずに切り替える（OS ツールチップと同じ）。帯から外れる・バーが縮む・一時非表示・設定変更で消す。
+- **内容**: カーソル位置にある帯を**全件**（重なりも）、実開始時刻順に1行ずつ「`H:MM` タイトル」。空タイトルは `bar.untitled`（「（タイトルなし）」）。開始が過去の進行中予定も、帯の切り口（now）でなく**実際の開始時刻**を出す（`computeEventSegments` が `startMs` を保持）。
+- **判定**: `bar-window.js` の既存 `poll()`（バー付近 60ms）で core `axisFraction`→`eventsAtFraction`。状態は最後に push した `state`（毎秒再計算＝#1）を使うので、過ぎた帯はそのまま外れる。
+- **窓**: `tooltip-window.js` が初回ホバー時に遅延生成し、以後は隠して再利用。**透過・フレームレス・`focusable:false`・`setIgnoreMouseEvents(true)`・`showInactive`**＝下のアプリの入力を奪わない（#6）。`alwaysOnTop('screen-saver')`。`backgroundThrottling:false`。
+- **配置**: core `computeTooltipBounds`＝バーの画面内側に `gap` 4px で隣接、軸方向はカーソル＋16px（端を越えるならカーソルの手前へ反転）、最後に workArea 内へクランプ（#5）。
+- **サイズ**: renderer がレイアウトして `tooltip:measured` で返し、main が配置。**逆戻りガード**: 測定を `requestAnimationFrame` で待たない（隠れた窓は rAF が来ず、2回目以降が出なくなった）。`#tip` は `width: max-content`（1×1 の初期窓幅で shrink-to-fit すると文字が縦に潰れた）。最大幅 360px で折り返す。
+- **不採用**: バー窓を一時的に広げて中に描く（サイズ変化でホバー判定・最前面処理に波及）／バー内で折り返す（縦 56px では読めない）／`title` 属性のネイティブツールチップ（クリックスルー窓はマウスイベントを受けない）。
+- **Linux(X11) での確認時の注意**: Chromium は自窓が受けた X イベントからカーソル位置を持つため、Xvfb でポインタをワープしても自アプリの窓を経由しないと `getCursorScreenPoint` が更新されない（検証環境の事情。Windows は `GetCursorPos`）。
 
 ## モジュール構成と責務
 

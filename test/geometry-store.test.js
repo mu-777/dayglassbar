@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { computeBarBounds, pointInBounds, isHorizontal } from '../src/core/geometry.js';
+import { computeBarBounds, pointInBounds, isHorizontal, axisFraction, computeTooltipBounds } from '../src/core/geometry.js';
 import { createStore, DEFAULT_SETTINGS, mergeWithDefaults } from '../src/main/store.js';
 import { validateSettings } from '../src/core/validate.js';
 
@@ -193,4 +193,44 @@ test('mergeWithDefaults fills missing branches, keeps arrays as-is', () => {
   assert.equal(merged.behavior.hover.dwellMs, 350);
   assert.deepEqual(merged.schedule.weekly.mon.breaks, []);
   assert.equal(merged.schedule.weekly.tue.enabled, true); // default preserved
+});
+
+// ---- event tooltip placement ----
+
+const WA0 = { x: 0, y: 0, width: 1920, height: 1040 };
+
+test('axisFraction follows the painted orientation', () => {
+  assert.equal(axisFraction({ x: 1900, y: 260 }, { x: 1864, y: 0, width: 56, height: 1040 }, 'right'), 0.25);
+  assert.equal(axisFraction({ x: 480, y: 10 }, { x: 0, y: 0, width: 1920, height: 56 }, 'top'), 0.25);
+});
+
+test('computeTooltipBounds sits beside the bar on the interior side, next to the cursor', () => {
+  const size = { width: 200, height: 40 };
+  const right = computeTooltipBounds({ cursor: { x: 1890, y: 300 }, barBounds: { x: 1864, y: 0, width: 56, height: 1040 }, edge: 'right', size, workArea: WA0 });
+  assert.deepEqual(right, { x: 1864 - 4 - 200, y: 316, width: 200, height: 40 });
+  const left = computeTooltipBounds({ cursor: { x: 20, y: 300 }, barBounds: { x: 0, y: 0, width: 56, height: 1040 }, edge: 'left', size, workArea: WA0 });
+  assert.equal(left.x, 60);
+  const top = computeTooltipBounds({ cursor: { x: 500, y: 20 }, barBounds: { x: 0, y: 0, width: 1920, height: 56 }, edge: 'top', size, workArea: WA0 });
+  assert.deepEqual([top.x, top.y], [516, 60]);
+  const bottom = computeTooltipBounds({ cursor: { x: 500, y: 1020 }, barBounds: { x: 0, y: 984, width: 1920, height: 56 }, edge: 'bottom', size, workArea: WA0 });
+  assert.equal(bottom.y, 984 - 4 - 40);
+});
+
+test('computeTooltipBounds flips before the cursor near the far end and stays in the work area', () => {
+  const size = { width: 200, height: 40 };
+  const nearBottom = computeTooltipBounds({ cursor: { x: 1890, y: 1030 }, barBounds: { x: 1864, y: 0, width: 56, height: 1040 }, edge: 'right', size, workArea: WA0 });
+  assert.equal(nearBottom.y, 1030 - 16 - 40);
+  const nearRight = computeTooltipBounds({ cursor: { x: 1900, y: 20 }, barBounds: { x: 0, y: 0, width: 1920, height: 56 }, edge: 'top', size, workArea: WA0 });
+  assert.equal(nearRight.x, 1900 - 16 - 200);
+  const huge = computeTooltipBounds({ cursor: { x: 10, y: 10 }, barBounds: { x: 0, y: 0, width: 1920, height: 56 }, edge: 'top', size: { width: 3000, height: 40 }, workArea: WA0 });
+  assert.equal(huge.x, 0);
+});
+
+test('event tooltip is ON by default with its own dwell, and old settings get it on load', () => {
+  assert.deepEqual(DEFAULT_SETTINGS.appearance.calendar.tooltip, { enabled: true, dwellMs: 600 });
+  const old = structuredClone(DEFAULT_SETTINGS);
+  delete old.appearance.calendar.tooltip;
+  const merged = mergeWithDefaults(DEFAULT_SETTINGS, old);
+  assert.deepEqual(merged.appearance.calendar.tooltip, { enabled: true, dwellMs: 600 });
+  assert.equal(validateSettings(merged).ok, true);
 });
