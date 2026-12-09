@@ -67,6 +67,9 @@ export const MESSAGES = {
     'settings.calendarNote':
       'Tint the times you are busy on the bar; titles appear on hover. Turn on Google and/or Outlook below, each with its own color. OAuth sign-in is stored encrypted on this device and is never exported.',
     'calendar.showGoogle': 'Show Google Calendar events',
+    'calendar.tooltip': 'Show event tooltip on hover',
+    'calendar.tooltipDwell': 'Tooltip delay (ms)',
+    'calendar.tooltipHint': 'While the bar is expanded, rest the pointer on an event band to see the start time and title of every event there.',
     'calendar.showOutlook': 'Show Outlook events',
     'field.calendarColor': 'Event color',
     'calendar.outlookMethod': 'Outlook connection',
@@ -158,6 +161,7 @@ export const MESSAGES = {
     'bar.outside': 'Outside schedule',
     'bar.remainingFmt': '{v} left',
     'bar.nextFmt': 'Next {v}',
+    'bar.untitled': '(No title)',
 
     'tray.hide': 'Hide until tomorrow',
     'tray.hiddenNow': 'Hidden until tomorrow — click below to bring it back',
@@ -208,6 +212,7 @@ export const MESSAGES = {
     'v.autoLaunch': 'Invalid auto-launch setting.',
     'v.language': 'Invalid language setting.',
     'v.calendar': 'Invalid calendar settings.',
+    'v.calendarTooltip': 'Tooltip delay must be 100–3000 ms.',
   },
 
   ja: {
@@ -248,6 +253,9 @@ export const MESSAGES = {
     'settings.calendarNote':
       '予定がある時間帯をバー上で色付けします（タイトルはホバーで表示）。下で Google / Outlook を個別にオンにでき、色もそれぞれ設定できます。OAuth のサインイン情報はこの端末に暗号化保存され、エクスポートには含まれません。',
     'calendar.showGoogle': 'Google カレンダーの予定を表示',
+    'calendar.tooltip': 'ホバーで予定のツールチップを表示',
+    'calendar.tooltipDwell': 'ツールチップ表示までの時間（ms）',
+    'calendar.tooltipHint': 'バーを展開した状態で予定の色帯にポインタを止めると、そこにある予定の開始時刻とタイトルを表示します。',
     'calendar.showOutlook': 'Outlook の予定を表示',
     'field.calendarColor': '予定の色',
     'calendar.outlookMethod': 'Outlook の接続方法',
@@ -339,6 +347,7 @@ export const MESSAGES = {
     'bar.outside': '区間外',
     'bar.remainingFmt': '残り {v}',
     'bar.nextFmt': '次は {v}',
+    'bar.untitled': '（タイトルなし）',
 
     'tray.hide': '一時的に非表示（翌日に復帰）',
     'tray.hiddenNow': '非表示中（翌日に復帰）— 下のチェックを外すと戻ります',
@@ -389,6 +398,7 @@ export const MESSAGES = {
     'v.autoLaunch': '自動起動の設定が不正です',
     'v.language': '言語の設定が不正です',
     'v.calendar': 'カレンダーの設定が不正です',
+    'v.calendarTooltip': 'ツールチップ表示までの時間は 100〜3000 ms にしてください',
   },
 
   zh: {
@@ -429,6 +439,9 @@ export const MESSAGES = {
     'settings.calendarNote':
       '在状态条上为你忙碌的时段着色（标题在悬停时显示）。可在下方分别开启 Google / Outlook，并各自设定颜色。OAuth 登录信息加密保存在本机，且不会被导出。',
     'calendar.showGoogle': '显示 Google 日历日程',
+    'calendar.tooltip': '悬停时显示日程提示',
+    'calendar.tooltipDwell': '提示显示延迟（ms）',
+    'calendar.tooltipHint': '展开横条后，将指针停在日程色带上，即可显示该处所有日程的开始时间和标题。',
     'calendar.showOutlook': '显示 Outlook 日程',
     'field.calendarColor': '日程颜色',
     'calendar.outlookMethod': 'Outlook 连接方式',
@@ -520,6 +533,7 @@ export const MESSAGES = {
     'bar.outside': '区间外',
     'bar.remainingFmt': '剩余 {v}',
     'bar.nextFmt': '下次 {v}',
+    'bar.untitled': '（无标题）',
 
     'tray.hide': '临时隐藏（次日恢复）',
     'tray.hiddenNow': '已隐藏（次日恢复）— 取消下方勾选即可恢复',
@@ -570,6 +584,7 @@ export const MESSAGES = {
     'v.autoLaunch': '自动启动设置不正确。',
     'v.language': '语言设置不正确。',
     'v.calendar': '日历设置无效。',
+    'v.calendarTooltip': '提示显示延迟须为 100–3000 ms。',
   },
 };
 

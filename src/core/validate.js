@@ -164,6 +164,19 @@ export function validateSettings(settings) {
     providerOk(cal.outlook) &&
     ['local', 'cloud'].includes(cal.outlook.method);
   if (!calOk) errors.push(err('appearance.calendar', 'v.calendar'));
+  // Optional: absent → the store fills the default on save, so a settings.json exported
+  // before this key existed still imports. Only a present-but-bad value is rejected.
+  const tip = cal.tooltip;
+  if (
+    tip !== undefined &&
+    (!tip ||
+    typeof tip.enabled !== 'boolean' ||
+    !Number.isInteger(tip.dwellMs) ||
+    tip.dwellMs < 100 ||
+    tip.dwellMs > 3000)
+  ) {
+    errors.push(err('appearance.calendar.tooltip', 'v.calendarTooltip'));
+  }
   const hv = settings?.behavior?.hover || {};
   if (!Number.isInteger(hv.dwellMs) || hv.dwellMs < 100 || hv.dwellMs > 2000) {
     errors.push(err('behavior.hover.dwellMs', 'v.dwell'));

@@ -251,6 +251,10 @@
             color: $('#f-outlook-color').value,
             method: outlookMethod(),
           },
+          tooltip: {
+            enabled: $('#f-cal-tooltip').checked,
+            dwellMs: Number($('#f-cal-tooltip-dwell').value),
+          },
         },
       },
       behavior: {
@@ -562,6 +566,9 @@
     $('#f-outlook-color').value = o.color;
     const methodRadio = document.querySelector(`input[name="outlook-method"][value="${o.method === 'cloud' ? 'cloud' : 'local'}"]`);
     if (methodRadio) methodRadio.checked = true;
+    const tip = cal.tooltip || { enabled: true, dwellMs: 600 };
+    $('#f-cal-tooltip').checked = tip.enabled;
+    $('#f-cal-tooltip-dwell').value = tip.dwellMs;
     renderCalendarConnections();
     $('#f-autolaunch').checked = settings.behavior.autoLaunch;
     $('#f-dwell').value = settings.behavior.hover.dwellMs;

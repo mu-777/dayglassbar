@@ -12,10 +12,17 @@
 //     `hover.dwellMs`, the window expands (it only grows in size — input stays
 //     transparent); when the cursor leaves it for two consecutive fast polls,
 //     it collapses.
+//   - While expanded, the same poll also hit-tests the cursor against the calendar
+//     bands. When it rests on one for `appearance.calendar.tooltip.dwellMs` (its own
+//     dwell, separate from the expand dwell), a tooltip window (tooltip-window.js) shows
+//     the start time + title of every event there. It hides when the cursor leaves the
+//     bands, the bar collapses, or the band itself passes.
 import path from 'node:path';
 import { BrowserWindow, screen, app } from 'electron';
 import { getBarState, getNextInterval, formatMinutes, dateKeyOf, parseDateKey, WEEKDAY_KEYS } from '../core/schedule.js';
-import { computeBarBounds, pointInBounds } from '../core/geometry.js';
+import { computeBarBounds, pointInBounds, axisFraction } from '../core/geometry.js';
+import { eventsAtFraction, eventTooltipLines } from '../core/calendar.js';
+import { createTooltipController } from './tooltip-window.js';
 import { displayInfo, findDisplay } from '../core/display.js';
 import { t, DEFAULT_LANGUAGE } from '../core/i18n.js';
 import { createFakeEventSource } from './calendar/fake-events.js';
@@ -53,6 +60,11 @@ export function createBarController({
   let quitting = false;
   let displayFallbackActive = false; // log only when the configured-display fallback toggles
   let wasHidden = false; // last observed temporary-hide state, for onHiddenChanged
+  let lastState = null; // last pushed bar state (for tooltip hit-testing between ticks)
+  let lastLang = DEFAULT_LANGUAGE;
+  const tooltip = createTooltipController({ log: log?.child ? log.child('tooltip') : log });
+  let tipKey = null; // hovered event set (by identity) the dwell is counting for
+  let tipSinceMs = null;
 
   app.on('before-quit', () => {
     quitting = true;
@@ -180,6 +192,7 @@ export function createBarController({
     }
     if (hidden) {
       if (win.isVisible()) win.hide();
+      resetTooltip();
       return;
     }
     const settings = store.get();
@@ -197,8 +210,10 @@ export function createBarController({
       events,
       calendarEnabled,
     });
+    lastState = state;
     if (state.mode === 'hidden') {
       if (win.isVisible()) win.hide(); // OFF day: fully hidden (spec 5)
+      resetTooltip();
     } else if (!win.isVisible()) {
       win.showInactive();
       raise(); // re-assert top-most immediately on show; poll() keeps it raised after
@@ -206,6 +221,7 @@ export function createBarController({
     // The bar renderer holds no language logic: it gets its few words from here,
     // localized to the current setting (CLAUDE.md invariant #3 — text only on hover).
     const lang = settings.language || DEFAULT_LANGUAGE;
+    lastLang = lang;
     const strings = { outside: t(lang, 'bar.outside'), remainingFmt: t(lang, 'bar.remainingFmt') };
     // Outside any interval, also say *when* the next one starts (D-4) so a hover isn't
     // just "nothing right now" — e.g. "Next Mon 9:00". Only meaningful in 'empty' mode.
@@ -226,6 +242,7 @@ export function createBarController({
   function setExpanded(next) {
     if (!win || win.isDestroyed() || expanded === next) return;
     expanded = next;
+    if (!next) resetTooltip();
     // Expansion only changes the window size, never its input transparency: the
     // bar stays click-through (setIgnoreMouseEvents stays true) at all times so
     // it never steals clicks from the app underneath.
@@ -246,8 +263,11 @@ export function createBarController({
           if (!expanded) {
             if (insideSinceMs == null) insideSinceMs = Date.now();
             if (Date.now() - insideSinceMs >= hover().dwellMs) setExpanded(true);
+          } else {
+            updateTooltip(pt);
           }
         } else {
+          resetTooltip();
           insideSinceMs = null;
           if (expanded) {
             delay = POLL_NEAR_MS;
@@ -260,11 +280,49 @@ export function createBarController({
         }
       } else {
         insideSinceMs = null;
+        resetTooltip();
       }
     } catch {
       // screen API hiccups while displays are being attached/detached — retry next poll
     }
     pollTimer = setTimeout(poll, delay);
+  }
+
+  // Tooltip over calendar bands (expanded bar only). Recomputed from the latest state on
+  // every poll, so a band that passes while hovered (it shrinks from the "now" side)
+  // drops out of the tooltip by itself.
+  function updateTooltip(pt) {
+    const tip = appearance().calendar?.tooltip;
+    if (!tip || !tip.enabled || !lastState || lastState.mode !== 'active' || !lastState.events?.length) {
+      resetTooltip();
+      return;
+    }
+    const b = win.getBounds();
+    const edge = appearance().edge;
+    const hits = eventsAtFraction(lastState.events, axisFraction(pt, b, edge));
+    if (!hits.length) {
+      resetTooltip();
+      return;
+    }
+    const key = hits.map((h) => `${h.provider}|${h.startMs}|${h.title}`).join('\n');
+    if (key !== tipKey) {
+      tipKey = key;
+      // Moving from one band straight onto another while a tooltip is up switches it at
+      // once (like OS tooltips); only the first appearance waits for the dwell.
+      tipSinceMs = tooltip.isShown() ? -Infinity : Date.now();
+    }
+    if (Date.now() - tipSinceMs < tip.dwellMs) return;
+    tooltip.show({
+      key,
+      lines: eventTooltipLines(hits, t(lastLang, 'bar.untitled')),
+      place: { cursor: pt, barBounds: b, edge, workArea: pickDisplay().workArea },
+    });
+  }
+
+  function resetTooltip() {
+    tipKey = null;
+    tipSinceMs = null;
+    tooltip.hide();
   }
 
   function onDisplaysChanged() {
@@ -287,6 +345,7 @@ export function createBarController({
     screen.on('display-removed', onDisplaysChanged);
     screen.on('display-metrics-changed', onDisplaysChanged);
     store.onChange(() => {
+      resetTooltip();
       if (expanded) setExpanded(false);
       applyBounds();
       pushState();
@@ -299,6 +358,7 @@ export function createBarController({
   function dispose() {
     if (tickTimer) clearInterval(tickTimer);
     if (pollTimer) clearTimeout(pollTimer);
+    tooltip.dispose();
     if (win && !win.isDestroyed()) win.destroy();
   }
 

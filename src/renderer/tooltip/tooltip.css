@@ -1,0 +1,61 @@
+/* A plain OS-style tooltip: small box, thin border, system font, follows light/dark.
+   No animation, no accent color (invariant #4 — nothing here should urge). */
+html,
+body {
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+}
+
+body {
+  margin: 6px; /* room for the shadow inside the transparent window */
+  font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Two columns so the start times line up across rows ("9:05" vs "15:00"). */
+#tip {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  column-gap: 8px;
+  align-items: baseline;
+  /* Size to the content, not to the window: the window starts at 1×1 and is sized from
+     this measurement, so shrink-to-fit against the viewport would crush the text. */
+  width: max-content;
+  max-width: 360px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #f9f9f9;
+  color: #1a1a1a;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+@media (prefers-color-scheme: dark) {
+  #tip {
+    background: #2b2b2b;
+    color: #f2f2f2;
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  }
+}
+
+.row {
+  display: contents;
+}
+
+.time {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.title {
+  overflow-wrap: anywhere; /* long titles wrap inside max-width instead of being cut */
+}
+
+.title.untitled {
+  font-style: italic;
+  opacity: 0.7;
+}

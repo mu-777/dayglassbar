@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeEvents, computeEventSegments } from '../src/core/calendar.js';
+import { normalizeEvents, computeEventSegments, eventsAtFraction, eventTooltipLines } from '../src/core/calendar.js';
 import { getBarState } from '../src/core/schedule.js';
 
 // 2026-06-15 is a Monday.
@@ -114,4 +114,46 @@ test('getBarState: events ride along only when active and calendar is enabled', 
   const outside = getBarState(schedule, MON(8), { events, calendarEnabled: true });
   assert.equal(outside.mode, 'empty');
   assert.equal(outside.events, undefined);
+});
+
+// ---- hover tooltip ----
+
+test('computeEventSegments keeps the real start time even when the band is clipped to now', () => {
+  const segs = computeEventSegments(interval, MON(10), [{ startMs: MON(9), endMs: MON(12), title: 'M' }]);
+  assert.equal(segs[0].startMs, MON(9));
+});
+
+test('eventsAtFraction returns every band under the cursor, sorted by start', () => {
+  const segs = computeEventSegments(interval, MON(9), [
+    { startMs: MON(11), endMs: MON(12), title: 'Later' },
+    { startMs: MON(10), endMs: MON(12), title: 'Long' },
+    { startMs: MON(14), endMs: MON(15), title: 'Elsewhere' },
+  ]);
+  const at = eventsAtFraction(segs, (11.5 - 9) / 8);
+  assert.deepEqual(at.map((s) => s.title), ['Long', 'Later']);
+  assert.deepEqual(eventsAtFraction(segs, (13 - 9) / 8), []); // gap between events
+  assert.deepEqual(eventsAtFraction(segs, NaN), []);
+  assert.deepEqual(eventsAtFraction(undefined, 0.5), []);
+});
+
+test('eventTooltipLines formats the local start time and labels empty titles', () => {
+  const lines = eventTooltipLines(
+    [
+      { startMs: MON(9, 5), title: 'Standup' },
+      { startMs: MON(15), title: '' },
+    ],
+    '(No title)',
+  );
+  assert.deepEqual(lines, [
+    { time: '9:05', title: 'Standup', untitled: false },
+    { time: '15:00', title: '(No title)', untitled: true },
+  ]);
+});
+
+test('fake events (dev): the title may be omitted to preview an untitled event', async () => {
+  const { parseFakeEventTemplates } = await import('../src/main/calendar/fake-events.js');
+  assert.deepEqual(parseFakeEventTemplates('15:00-15:30 Standup;17:00-17:30;bad'), [
+    { startMin: 900, endMin: 930, title: 'Standup' },
+    { startMin: 1020, endMin: 1050, title: '' },
+  ]);
 });

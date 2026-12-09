@@ -41,6 +41,10 @@ export const DEFAULT_SETTINGS = {
     calendar: {
       google: { enabled: false, color: '#c98a3a' },
       outlook: { enabled: false, color: '#4a9e9e', method: 'local' }, // 'local' | 'cloud'
+      // Hover tooltip over an event band while the bar is expanded: start time + title of
+      // every event under the cursor. Its own dwell, separate from behavior.hover.dwellMs
+      // (that one expands the bar; this one waits again on a band, like an OS tooltip).
+      tooltip: { enabled: true, dwellMs: 600 },
     },
   },
   behavior: {

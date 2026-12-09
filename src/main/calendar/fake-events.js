@@ -7,6 +7,7 @@
 //
 // Each entry is a daily template "H:MM-H:MM Title" (over-24h end allowed, like the
 // schedule), anchored to the local day of `nowMs` so it lands inside today's interval.
+// The title may be omitted ("17:00-17:30") to check how an untitled event looks.
 import { parseTimeToMinutes } from '../../core/schedule.js';
 
 export function parseFakeEventTemplates(spec) {
@@ -14,12 +15,12 @@ export function parseFakeEventTemplates(spec) {
   for (const part of String(spec || '').split(';')) {
     const s = part.trim();
     if (!s) continue;
-    const m = /^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})\s+(.+)$/.exec(s);
+    const m = /^(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})(?:\s+(.*))?$/.exec(s);
     if (!m) continue;
     const startMin = parseTimeToMinutes(m[1]);
     const endMin = parseTimeToMinutes(m[2]);
     if (startMin == null || endMin == null || endMin <= startMin) continue;
-    out.push({ startMin, endMin, title: m[3].trim() });
+    out.push({ startMin, endMin, title: (m[3] || '').trim() });
   }
   return out;
 }
